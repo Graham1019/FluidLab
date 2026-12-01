@@ -1,0 +1,88 @@
+#pragma kernel Clear
+#pragma kernel Count
+#pragma kernel ScanBlock
+#pragma kernel AddBases
+#pragma kernel CloseOffsets
+#pragma kernel Scatter
+#include "Coordinates.hlsl"
+
+StructuredBuffer<float4> _Positions;
+RWStructuredBuffer<uint> _Counts, _Cursors, _Ids, _Events;
+StructuredBuffer<uint> _Input, _Bases, _Offsets;
+RWStructuredBuffer<uint> _Prefix, _Totals;
+int _Cells, _Count, _Length;
+groupshared uint tree[128];
+
+[numthreads(128,1,1)]
+void Clear(uint id : SV_DispatchThreadID)
+{
+    if (id >= (uint)_Cells) return;
+    _Counts[id] = 0;
+    _Cursors[id] = 0;
+}
+
+[numthreads(128,1,1)]
+void Count(uint id : SV_DispatchThreadID)
+{
+    if (id >= (uint)_Count) return;
+    float3 p = _Positions[id].xyz;
+    if (!gridValid(p)) InterlockedAdd(_Events[0], 1u);
+    InterlockedAdd(_Counts[cellIndex(gridCoord(p))], 1u);
+}
+
+// Exclusive Blelloch scan. All lanes participate, including padded zeros.
+[numthreads(128,1,1)]
+void ScanBlock(uint lane : SV_GroupIndex, uint group : SV_GroupID, uint id : SV_DispatchThreadID)
+{
+    uint value = 0;
+    if (id < (uint)_Length) value = _Input[id];
+    tree[lane] = value;
+    GroupMemoryBarrierWithGroupSync();
+    for (uint stride = 1; stride < 128; stride *= 2)
+    {
+        uint j = (lane + 1) * 2 * stride - 1;
+        if (j < 128) tree[j] += tree[j-stride];
+        GroupMemoryBarrierWithGroupSync();
+    }
+    if (lane == 0)
+    {
+        _Totals[group] = tree[127];
+        tree[127] = 0;
+    }
+    GroupMemoryBarrierWithGroupSync();
+    for (uint stride = 64; stride > 0; stride /= 2)
+    {
+        uint j = (lane + 1) * 2 * stride - 1;
+        if (j < 128)
+        {
+            uint left = tree[j-stride];
+            tree[j-stride] = tree[j];
+            tree[j] += left;
+        }
+        GroupMemoryBarrierWithGroupSync();
+    }
+    if (id < (uint)_Length) _Prefix[id] = tree[lane];
+}
+
+[numthreads(128,1,1)]
+void AddBases(uint id : SV_DispatchThreadID)
+{
+    if (id < (uint)_Length) _Prefix[id] += _Bases[id / 128];
+}
+
+[numthreads(1,1,1)]
+void CloseOffsets(uint id : SV_DispatchThreadID)
+{
+    _Prefix[_Cells] = _Prefix[_Cells-1] + _Input[_Cells-1];
+}
+
+[numthreads(128,1,1)]
+void Scatter(uint id : SV_DispatchThreadID)
+{
+    if (id >= (uint)_Count) return;
+    uint cell = cellIndex(gridCoord(_Positions[id].xyz)), local;
+    InterlockedAdd(_Cursors[cell], 1u, local);
+    uint index = _Offsets[cell] + local;
+    if (index >= (uint)_Count || index >= _Offsets[cell+1]) InterlockedAdd(_Events[2], 1u);
+    else _Ids[index] = id;
+}

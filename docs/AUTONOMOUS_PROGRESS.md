@@ -9,3 +9,7 @@ Mac arm64, macOS 26.7.3 (25G342), Apple M5 Pro 20-core GPU, system profiler repo
 ## F1 checkpoint
 
 F0 source b3b8f2c pushed. F1 introduces the bounded fixed-tick clock, seeded metric lattice, prediction and projection kernels. CPU and actual-device comparisons will be recorded at integration. GPU evidence is pending Editor activation and execution.
+
+## F2 checkpoint
+
+F1 source 3339afb pushed. F2 adds the count/recursive exclusive scan/scatter path and guarded coordinate conversion. The planned CPU checks cover boundary cells, tails and multiple scan blocks, and compare ID sets. Draft PR #1 targets main.

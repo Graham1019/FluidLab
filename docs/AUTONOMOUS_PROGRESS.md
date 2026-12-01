@@ -17,3 +17,7 @@ F1 source 3339afb pushed. F2 adds the count/recursive exclusive scan/scatter pat
 ## F3 checkpoint
 
 F2 source 35db8ed pushed. The complete tick driver, GPU PBF system, differential runner and independent Python reference are connected. Each Jacobi iteration rebuilds its grid and reads immutable positions for lambda and correction. Python checked 14 cases, including six directed faults. The GPU test entry includes one 360-tick dam run and explicit readbacks. It awaits Unity execution. Hub 4.0.2 CLI returned LICENSE_NOT_ACTIVE, signedIn=false and licenses=[] (exit 4). No Unity credentials were supplied. Continue with API checks against the exact Editor distribution, native Metal evidence and source-level integration.
+
+## F4 checkpoint
+
+F3 source 9248699 pushed. The custom URP Render Graph feature now records nearest analytic sphere depth, visible chords, edge-aware filtering, normals and a composite writing camera depth. A fixture camera can read both attachments after compositing. The CPU ray oracle passes. Real Editor/Player images remain pending. Official Editor package.json confirms URP 17.3.0. F4 source is being checked against those package interfaces.

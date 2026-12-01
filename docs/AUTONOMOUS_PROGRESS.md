@@ -21,3 +21,9 @@ F2 source 35db8ed pushed. The complete tick driver, GPU PBF system, differential
 ## F4 checkpoint
 
 F3 source 9248699 pushed. The custom URP Render Graph feature now records nearest analytic sphere depth, visible chords, edge-aware filtering, normals and a composite writing camera depth. A fixture camera can read both attachments after compositing. The CPU ray oracle passes. Real Editor/Player images remain pending. Official Editor package.json confirms URP 17.3.0. F4 source is being checked against those package interfaces.
+
+## F5 checkpoint
+
+F4 source d588268 pushed. Committed a saved scene with its tagged Game Camera, driver, bench interaction and runtime verification components. Project settings select a single Forward renderer, HDR Linear, MSAA 1, scale 1 and the enabled water feature. The architecture and preset logic are shared by Editor and Player. Serialized URP defaults derive from the official template in the signed Editor package. Versions and dependency edges come from that distribution. An idempotent Editor initializer and EditMode tests are present. These files have not been reserialized by a licensed Editor.
+
+Hub installed 6000.3.29f1 arm64 and Windows Mono. Hub verification returned ok. The lock-held batch initializer exited 198 before project import. Its final diagnostic was "No valid Unity Editor license found. Please activate your license." Source work continued. The supplemental native Metal fixture passed with an actual M5 Pro dispatch and readback (67 lanes, first 7, last 205, guard 67). The first native 32K closed-gate run exposed leakage. Investigating with directed replay and retaining checkpoint distinction.

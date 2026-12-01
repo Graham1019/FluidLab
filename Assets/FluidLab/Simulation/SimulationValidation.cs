@@ -6,8 +6,17 @@ namespace FluidLab
     /// <summary>Explicit, blocking validation. Never called by the interactive simulation loop.</summary>
     public static class SimulationValidation
     {
-        [Serializable] sealed class Expected { public float[] rho, lambda; public Vector3[] delta; }
-        [Serializable] sealed class Fixture { public Vector3[] positions; public Expected on, off; }
+        [Serializable] sealed class Expected
+        {
+            public float[] rho = Array.Empty<float>(), lambda = Array.Empty<float>();
+            public Vector3[] delta = Array.Empty<Vector3>();
+        }
+
+        [Serializable] sealed class Fixture
+        {
+            public Vector3[] positions = Array.Empty<Vector3>();
+            public Expected on = new Expected(), off = new Expected();
+        }
         [Serializable] public sealed class Report
         {
             public ComputeProbe.Result probe;
@@ -161,6 +170,8 @@ namespace FluidLab
                 foreach (bool enabled in new[] { true, false })
                 {
                     var expected = enabled ? fixture.on : fixture.off;
+                    Require(points.Length > 1 && expected.rho.Length == points.Length &&
+                        expected.lambda.Length == points.Length && expected.delta.Length == points.Length, "fixture dimensions");
                     state.Evaluate(state.Positions, enabled ? model.pressure : 0, true);
                     var stats = Read(state.Diagnostics);
                     var delta = Read(state.Delta);

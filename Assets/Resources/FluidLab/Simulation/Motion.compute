@@ -7,7 +7,7 @@ StructuredBuffer<float4> _Other;
 RWStructuredBuffer<float4> _Output;
 RWStructuredBuffer<uint> _Events;
 int _Count, _Shape, _GateEnabled;
-float _Dt, _Gravity, _Radius, _GateBottom, _GateX, _GateHalf, _ObstacleRadius;
+float _H, _Dt, _Gravity, _Radius, _GateBottom, _GateX, _GateHalf, _ObstacleRadius;
 float3 _Min, _Max, _Obstacle, _HalfBox;
 
 float3 projectBox(float3 p, float3 center, float3 halfSize)
@@ -26,7 +26,7 @@ float3 projectBox(float3 p, float3 center, float3 halfSize)
 
 float3 project(float3 p)
 {
-    if (!all(isfinite(p)))
+    if (!all((asuint(p) & 0x7f800000u) != 0x7f800000u))
     {
         InterlockedAdd(_Events[1], 1u);
         p = 0.5 * (_Min + _Max);
@@ -71,7 +71,15 @@ void Predict(uint id : SV_DispatchThreadID)
 void ApplyCorrection(uint id : SV_DispatchThreadID)
 {
     if (id >= (uint)_Count) return;
-    _Output[id] = float4(project(_Source[id].xyz + _Other[id].xyz), 1);
+    float3 correction = _Other[id].xyz;
+    float squared = dot(correction, correction);
+    float maxCorrection = .5 * _H;
+    if (squared > maxCorrection * maxCorrection)
+    {
+        InterlockedAdd(_Events[3], 1u);
+        correction *= maxCorrection * rsqrt(squared);
+    }
+    _Output[id] = float4(project(_Source[id].xyz + correction), 1);
 }
 
 [numthreads(128,1,1)]

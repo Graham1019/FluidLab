@@ -13,3 +13,7 @@ F0 source b3b8f2c pushed. F1 introduces the bounded fixed-tick clock, seeded met
 ## F2 checkpoint
 
 F1 source 3339afb pushed. F2 adds the count/recursive exclusive scan/scatter path and guarded coordinate conversion. The planned CPU checks cover boundary cells, tails and multiple scan blocks, and compare ID sets. Draft PR #1 targets main.
+
+## F3 checkpoint
+
+F2 source 35db8ed pushed. The complete tick driver, GPU PBF system, differential runner and independent Python reference are connected. Each Jacobi iteration rebuilds its grid and reads immutable positions for lambda and correction. Python checked 14 cases, including six directed faults. The GPU test entry includes one 360-tick dam run and explicit readbacks. It awaits Unity execution. Hub 4.0.2 CLI returned LICENSE_NOT_ACTIVE, signedIn=false and licenses=[] (exit 4). No Unity credentials were supplied. Continue with API checks against the exact Editor distribution, native Metal evidence and source-level integration.

@@ -7,7 +7,7 @@ int3 _Dims;
 
 bool gridValid(float3 p)
 {
-    return all(isfinite(p)) && all(p >= _Min) && all(p <= _Max);
+    return all((asuint(p) & 0x7f800000u) != 0x7f800000u) && all(p >= _Min) && all(p <= _Max);
 }
 
 int3 gridCoord(float3 p)

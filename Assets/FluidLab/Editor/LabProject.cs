@@ -150,6 +150,7 @@ namespace FluidLab.Editor
             CheckSetup();
             EditorSceneManager.OpenScene(ScenePath);
             Environment.SetEnvironmentVariable("FLUIDLAB_EDITOR_CAPTURE","1");
+            ConnectEditorCapture();
             EditorApplication.EnterPlaymode();
         }
 

@@ -15,6 +15,7 @@ namespace FluidLab
         string output;
         string fault;
         bool running;
+        FluidBenchmark.Stamp stamp;
 
         static string Arg(string key)
         {
@@ -30,6 +31,12 @@ namespace FluidLab
             if (EditorDone != null || Environment.GetEnvironmentVariable("FLUIDLAB_EDITOR_CAPTURE") == "1") mode = "validate";
 #endif
             if (mode == null) return;
+            stamp = Application.isEditor
+                ? new FluidBenchmark.Stamp { sha=Environment.GetEnvironmentVariable("FLUIDLAB_SHA"),
+                    inputDigest=Environment.GetEnvironmentVariable("FLUIDLAB_DIGEST") }
+                : JsonUtility.FromJson<FluidBenchmark.Stamp>(File.ReadAllText(Path.Combine(Application.streamingAssetsPath,"build-info.json")));
+            if (stamp?.sha?.Length != 40 || stamp.inputDigest?.Length != 64)
+                throw new InvalidDataException("Capture needs a source SHA and input digest.");
             if (mode != "bench" && mode != "validate") throw new ArgumentException("Unknown automation mode");
             running = true;
             output = Arg("-fluid-out") ?? Environment.GetEnvironmentVariable("FLUIDLAB_OUTPUT");
@@ -75,12 +82,12 @@ namespace FluidLab
                 yield return next;
             }
             File.WriteAllText(Path.Combine(output,"complete.json"), JsonUtility.ToJson(new Completion {
-                api=SystemInfo.graphicsDeviceType.ToString(),device=SystemInfo.graphicsDeviceName,
+                sha=stamp.sha,inputDigest=stamp.inputDigest,api=SystemInfo.graphicsDeviceType.ToString(),device=SystemInfo.graphicsDeviceName,
                 editor=Application.unityVersion, environment=Application.isEditor ? "Editor" : "Player" },true));
             Finish(0);
         }
 
-        [Serializable] sealed class Completion { public string api,device,editor,environment; }
+        [Serializable] sealed class Completion { public string sha,inputDigest,api,device,editor,environment; }
 
         void Finish(int code)
         {
@@ -126,7 +133,7 @@ namespace FluidLab
             }
             var model = lab.Driver;
             lab.HidePanel = false;
-            yield return Capture("Inspect-controls");
+            if (!Application.isEditor) yield return Capture("Inspect-controls");
             Vector3 priorCamera = lab.LabCamera.transform.position;
             Vector3 panelMouse = new Vector3(32,Screen.height-35,0);
             lab.RoutePointer(panelMouse,false,true,false,true,1);

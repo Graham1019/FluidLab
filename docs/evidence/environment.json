@@ -29,5 +29,11 @@
   "unity_process_exit": 198,
   "last_license_diagnostic": "No valid Unity Editor license found. Please activate your license.",
   "project_import_completed": false,
-  "player_performance_samples": 0
+  "player_performance_samples": 0,
+  "recovery_retry": {
+    "command": "python3 tools/run.py init --out Artifacts/init-retry --timeout 90 --wait 60",
+    "project_lock": "previous unowned inode preserved",
+    "diagnostic": "No valid Unity Editor license found. Please activate your license.",
+    "unity_process_exit": 198
+  }
 }

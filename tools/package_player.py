@@ -11,6 +11,7 @@ import stat
 import struct
 import subprocess
 import sys
+import time
 import tempfile
 import zipfile
 
@@ -203,7 +204,7 @@ def main():
         if args.validate_moved:
             player, _ = executable(unpacked/"Player", args.target)
             subprocess.run([sys.executable, ROOT/"tools/run.py", "validate", "--target", args.target,
-                            "--player", player, "--out", output/(label+"-moved-validation")], check=True)
+                            "--player", player, "--out", output/(label+"-moved-validation-"+str(time.time_ns()))], check=True)
             runtime = "passed"
         checksum = digest(archive)
         name = f"{label}-{checksum[:12]}"

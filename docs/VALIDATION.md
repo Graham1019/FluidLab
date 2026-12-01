@@ -44,4 +44,8 @@
 
 ## 平台与恢复
 
-Windows CI 可运行 Python 标准库参考。Windows Player 条件编译在 Mac 对官方参考程序集执行过。Windows x64 构建模块已安装，Windows 实际构建、运行和 GPU 分别待验。Editor 导入阻塞后没有启动 Player 测试或伪造图片。许可恢复后依次执行初始化、EditMode、PlayMode、Editor 图片、macOS 构建和普通 Player 图形测试，检视图片后再做性能实验，随后尝试 Windows 构建与真机验证。[具体命令](BUILD.md)
+Windows AMD64 CI 使用 Python 3.12.10，15/15 项通过。F6 检查点同时通过 Ubuntu 与 Windows，并上传两份独立报告。[Windows 原始数值](evidence/reference-windows.json) · [F6 CI](https://github.com/Graham1019/FluidLab/actions/runs/46675551640)
+
+Windows Player 条件编译在 Mac 对官方参考程序集执行过。Windows x64 构建模块已安装，Windows 实际构建、运行和 GPU 分别待验。Editor 导入阻塞后没有启动 Player 测试或伪造图片。许可恢复后依次执行初始化、EditMode、PlayMode、Editor 图片、macOS 构建和普通 Player 图形测试，检视图片后再做性能实验，随后尝试 Windows 构建与真机验证。[具体命令](BUILD.md)
+
+Player 自动化将已知屏幕坐标送进正式指针路由，测量捕获与相机位置。物理鼠标与键盘、IMGUI 点击和键盘绕相机由真实窗口操作与用户清单核对。完成记录包含构建或 Editor 源码 SHA 和输入树摘要。

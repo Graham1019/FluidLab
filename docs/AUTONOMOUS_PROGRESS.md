@@ -33,3 +33,20 @@ Hub installed 6000.3.29f1 arm64 and Windows Mono. Hub verification returned ok. 
 F5 source c5871ef pushed. Added three serialized preset cards, ordinary Player and Editor capture routes, relocation/receipt/hash tooling, three-tier benchmarking, CI artifact upload, packaging notices and a 12-item human checklist. Fixed the 32K closed-gate leak in Predict and ApplyCorrection and fixed the bench shader's invalid reserved identifier found by DXC. CPU reference now passes 15/15 with seven directed negative controls. Current numerical Metal results include all three 120-tick tiers and a separate 4K/360-tick run. Current Editor and Windows module installation verified. Source/CPU/Metal values and material limitations are in VALIDATION.md. Release Player benchmarks and packages require a licensed Editor.
 
 The feature scope is frozen. Recovery begins with the owner signing into Hub and activating the applicable license, then running tools/run.py init with the shared lock, reviewing the first Editor migration, and following BUILD.md from EditMode through both platform targets. All human acceptance rows remain Pending. Draft #1 remains for owner review.
+
+## Reviewed handoff
+
+| Stage | Pushed checkpoint | Evidence and remaining gate |
+| --- | --- | --- |
+| Bootstrap | 32baf96 | Sole main commit, default branch confirmed |
+| F0 | b3b8f2c | Original Compute source passed native Metal fixture. Unity dispatch and display pending license |
+| F1 | 3339afb | Reference clock, native motion and obstacle fixtures passed |
+| F2 | 35db8ed | Native scan, ID permutation and 17,161 neighbor decisions passed |
+| F3 | 9248699 | Double fixtures, native three-tier dam and separate long run passed on final corrected kernels |
+| F4 | d588268 | Graph integrated, CPU optics and offline stages passed. Camera attachments and images pending |
+| F5 | c5871ef | Scene and assets wired, offline managed and serialized contracts passed. Player input pending |
+| F6 | bf418fd | Numerical fix, three-tier evidence and build/benchmark/package tools. Actual build, relocation, performance and owner review pending |
+
+Post-F6 review hardened Player stripping references, verification provenance, interactive Editor lifetime, named-test accounting and recovery after a license failure leaves an unowned UnityLockfile. The launcher checks active open handles on macOS and leaves Unity's own admission mechanism in place. A fresh evidence directory prevents stale screenshots or results from being reused. The cumulative draft is https://github.com/Graham1019/FluidLab/pull/1.
+
+Verified checkpoint bf418fd CI on Ubuntu and Windows. Downloaded Windows AMD64/Python 3.12.10 report (15 passing cases) from run 46675551640. The lock recovery retry launched the real Editor and again exited 198 at license validation; no Unity import took place. Isolated launcher fixtures reject unrelated passing tests, accept the named EditMode and PlayMode rows, and confirm an unlimited interactive session timeout.

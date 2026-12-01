@@ -66,8 +66,11 @@ namespace FluidLab
             go.transform.SetParent(parent, false);
             go.transform.position = position;
             go.transform.localScale = scale;
-            go.GetComponent<Renderer>().sharedMaterial = mat;
-            var collider = go.GetComponent<Collider>();
+            // Explicit types keep the primitive components available to stripped Players.
+            if (!go.GetComponent<MeshFilter>().sharedMesh) throw new InvalidOperationException("Missing primitive mesh");
+            go.GetComponent<MeshRenderer>().sharedMaterial = mat;
+            Collider collider = primitive == PrimitiveType.Sphere
+                ? go.GetComponent<SphereCollider>() : go.GetComponent<BoxCollider>();
             collider.enabled = false;
             Destroy(collider);
             return go.transform;

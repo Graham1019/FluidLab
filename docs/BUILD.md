@@ -28,7 +28,7 @@ python3 tools/run.py play-tests
 python3 tools/run.py editor-images
 ```
 
-离线 Roslyn 检查只验证类型。EditMode 使用测试运行器，PlayMode 需要真实 Compute、同步读回和非 Null 设备。Editor 图像作业在 Play Mode 运行 fixture、读取实际相机目标并保存 PNG。每次查看生成的三个预设 PNG、水面遮挡和 resize，记录审阅者与源码 SHA。数值通过与人工看图是两个步骤。非 Unity 的 Metal 补充验证位于 `tools/native_metal/`，需要 macOS Command Line Tools、glslang 与 SPIRV-Cross。
+离线 Roslyn 检查只验证类型。EditMode 使用测试运行器，PlayMode 需要真实 Compute、同步读回和非 Null 设备。Editor 图像作业在 Play Mode 运行 fixture、读取实际相机目标并保存 PNG。Editor 的 PNG 取自实际相机 RT。普通 Player 读取呈现后的窗体，包含单独的 Inspect-controls 面板图。每次查看生成的三个预设 PNG、水面遮挡和 resize，记录审阅者与源码 SHA。截图及测试的默认输出按每次运行新建目录。自行传入 --out 时使用空目录。数值通过与人工看图是两个步骤。非 Unity 的 Metal 补充验证位于 `tools/native_metal/`，需要 macOS Command Line Tools、glslang 与 SPIRV-Cross。
 
 ## 独立 Player
 

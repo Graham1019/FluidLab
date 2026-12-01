@@ -1,0 +1,82 @@
+#pragma kernel Predict
+#pragma kernel ApplyCorrection
+#pragma kernel CommitVelocity
+
+StructuredBuffer<float4> _Source;
+StructuredBuffer<float4> _Other;
+RWStructuredBuffer<float4> _Output;
+RWStructuredBuffer<uint> _Events;
+int _Count, _Shape, _GateEnabled;
+float _Dt, _Gravity, _Radius, _GateBottom, _GateX, _GateHalf, _ObstacleRadius;
+float3 _Min, _Max, _Obstacle, _HalfBox;
+
+float3 projectBox(float3 p, float3 center, float3 halfSize)
+{
+    float3 d = p - center;
+    float3 remaining = halfSize - abs(d);
+    if (any(remaining <= 0)) return p;
+    if (remaining.x <= remaining.y && remaining.x <= remaining.z)
+        p.x = center.x + (d.x >= 0 ? halfSize.x : -halfSize.x);
+    else if (remaining.y <= remaining.z)
+        p.y = center.y + (d.y >= 0 ? halfSize.y : -halfSize.y);
+    else
+        p.z = center.z + (d.z >= 0 ? halfSize.z : -halfSize.z);
+    return p;
+}
+
+float3 project(float3 p)
+{
+    if (!all(isfinite(p)))
+    {
+        InterlockedAdd(_Events[1], 1u);
+        p = 0.5 * (_Min + _Max);
+    }
+    p = clamp(p, _Min + _Radius, _Max - _Radius);
+    if (_Shape == 0)
+    {
+        float3 d = p - _Obstacle;
+        float d2 = dot(d,d), limit = _ObstacleRadius + _Radius;
+        if (d2 < limit * limit)
+        {
+            float3 dir = float3(1,0,0);
+            if (d2 > 1e-18) dir = d * rsqrt(d2);
+            p = _Obstacle + dir * limit;
+        }
+    }
+    else p = projectBox(p, _Obstacle, _HalfBox + _Radius);
+    if (_GateEnabled != 0)
+    {
+        // Infinite slab in z, extending above the tank; the only reachable faces are ±x and bottom.
+        float dx = p.x - _GateX, penX = _GateHalf + _Radius - abs(dx);
+        float penY = p.y - (_GateBottom - _Radius);
+        if (penX > 0 && penY > 0)
+        {
+            if (penX <= penY || _GateBottom <= _Min.y + 2 * _Radius)
+                p.x = _GateX + (dx >= 0 ? 1 : -1) * (_GateHalf + _Radius);
+            else p.y = _GateBottom - _Radius;
+        }
+    }
+    return clamp(p, _Min + _Radius, _Max - _Radius);
+}
+
+[numthreads(128,1,1)]
+void Predict(uint id : SV_DispatchThreadID)
+{
+    if (id >= (uint)_Count) return;
+    float3 v = _Other[id].xyz + float3(0, _Gravity * _Dt, 0);
+    _Output[id] = float4(project(_Source[id].xyz + _Dt * v), 1);
+}
+
+[numthreads(128,1,1)]
+void ApplyCorrection(uint id : SV_DispatchThreadID)
+{
+    if (id >= (uint)_Count) return;
+    _Output[id] = float4(project(_Source[id].xyz + _Other[id].xyz), 1);
+}
+
+[numthreads(128,1,1)]
+void CommitVelocity(uint id : SV_DispatchThreadID)
+{
+    if (id >= (uint)_Count) return;
+    _Output[id] = float4((_Other[id].xyz - _Source[id].xyz) / _Dt, 0);
+}

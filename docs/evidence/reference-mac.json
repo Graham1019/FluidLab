@@ -52,6 +52,16 @@
       "particles": 125,
       "wrong_sign_inner_mean": 3.4497563820462203
     },
+    "gate_sweep": {
+      "aperture_end_x_m": 0.3,
+      "closed_forward_x_m": -0.182,
+      "closed_reverse_x_m": -0.057999999999999996,
+      "endpoint_only_mutant_x_m": 0.21,
+      "expanded_left_m": -0.182,
+      "expanded_right_m": -0.057999999999999996,
+      "near_center_x_m": -0.182,
+      "underside_y_m": 0.473
+    },
     "grid": {
       "cells": 512,
       "central_only_mutant_missing": [
@@ -106,5 +116,5 @@
   },
   "scope": "A: standalone CPU double reference",
   "system": "Darwin",
-  "test_cases": 14
+  "test_cases": 15
 }

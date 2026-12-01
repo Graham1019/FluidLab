@@ -26,6 +26,18 @@ namespace FluidLab.Editor
             Directory.CreateDirectory("Assets/FluidLab/Settings");
             Directory.CreateDirectory("Assets/FluidLab/Scenes");
             AssetDatabase.Refresh();
+            const string presetDir = "Assets/Resources/FluidLab/Presets";
+            Directory.CreateDirectory(presetDir);
+            AssetDatabase.Refresh();
+            foreach (LabPreset kind in Enum.GetValues(typeof(LabPreset)))
+            {
+                string path = presetDir+"/"+kind+".asset";
+                if (AssetDatabase.LoadAssetAtPath<LabPresetCard>(path)) continue;
+                var card = ScriptableObject.CreateInstance<LabPresetCard>();
+                card.experiment = kind;
+                card.initialView = kind == LabPreset.Inspect ? FluidView.Particles : FluidView.Water;
+                AssetDatabase.CreateAsset(card,path);
+            }
             var renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(RendererPath);
             if (!renderer)
             {
@@ -117,6 +129,7 @@ namespace FluidLab.Editor
                 throw new InvalidOperationException("Incomplete FluidLab pipeline or renderer feature");
             if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) || !EditorBuildSettings.scenes.Any(s=>s.enabled && s.path==ScenePath))
                 throw new InvalidOperationException("Lab scene missing from enabled build scenes");
+            foreach (LabPreset kind in Enum.GetValues(typeof(LabPreset))) LabPresetCard.Load(kind);
             foreach (var name in new[]{"Probe","Motion","Grid","Constraints"})
             {
                 var shader = Resources.Load<ComputeShader>("FluidLab/Simulation/"+name);

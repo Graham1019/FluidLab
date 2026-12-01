@@ -1,9 +1,10 @@
 """Check committed Unity asset identities and known cross-language contracts."""
+from hashlib import sha256
+from functools import lru_cache
 import json
 from pathlib import Path
 import re
 import subprocess
-import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 files = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
@@ -37,3 +38,29 @@ if "Packages/packages-lock.json" in tracked:
     for name, item in lock.items():
         assert set(item["dependencies"]).issubset(lock), name
 print(f"Passed: {len(guids)} unique tracked Unity GUIDs, asset coverage, probe layout and available dependency contracts")
+
+# Fingerprints describe committed LF blobs, including on a Windows checkout using CRLF.
+
+@lru_cache(None)
+def blob_digest(path):
+    return sha256(subprocess.check_output(["git","show",":"+path], cwd=ROOT)).hexdigest()
+
+
+def check_fingerprints(report, field, basenames=False):
+    name = "docs/evidence/" + report
+    if name not in tracked:
+        return
+    for path, expected in json.loads((ROOT/name).read_text())[field].items():
+        if basenames:
+            matches = [item for item in tracked if item.startswith("Assets/") and Path(item).name==path]
+            assert len(matches)==1, (name,path)
+            path = matches[0]
+        assert path in tracked and blob_digest(path)==expected, (name,path)
+
+
+check_fingerprints("managed.json","inputs_sha256")
+check_fingerprints("managed-raster.json","source_sha256")
+for report in ["native-metal-compute.json", "native-metal-dam4096.json", "native-metal-dam16384.json",
+               "native-metal-dam32768.json","native-metal-dam4096-long.json"]:
+    check_fingerprints(report,"source_sha256",basenames=True)
+print("Passed committed source fingerprints for current numerical and offline compilation reports")

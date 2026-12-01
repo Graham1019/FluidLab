@@ -32,8 +32,8 @@ Shader "FluidLab/Graduated bench"
        float2 xy=i.world.xz*5;
        float checker=fmod(abs(floor(xy.x)+floor(xy.y)),2);
        float2 edge=abs(frac(xy+.5)-.5)/max(fwidth(xy),.0001);
-       float line=1-saturate(min(edge.x,edge.y));
-       float graduated=lerp(lerp(.52,1.15,checker),.28,line);
+       float gridLine=1-saturate(min(edge.x,edge.y));
+       float graduated=lerp(lerp(.52,1.15,checker),.28,gridLine);
        float side=.38+.72*saturate(dot(normalize(i.normal),normalize(float3(-.65,.87,-.5))));
        return float4(_BaseColor.rgb*lerp(1,graduated,_Checker)*side,1);
    }

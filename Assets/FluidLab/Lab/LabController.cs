@@ -75,7 +75,8 @@ namespace FluidLab
 
         public void HomeCamera()
         {
-            yaw = -10; pitch = 19; distance = 4.45f;
+            var preset = LabPresetCard.Load(Driver.Preset);
+            yaw = preset.yaw; pitch = preset.pitch; distance = preset.distance;
             ApplyCamera();
         }
 
@@ -88,8 +89,9 @@ namespace FluidLab
         public void Select(LabPreset preset, int count)
         {
             drag = Gesture.None;
-            Driver.ResetSimulation(preset,count);
-            FluidSurfaceFeature.View = preset == LabPreset.Inspect ? FluidView.Particles : FluidView.Water;
+            var card = LabPresetCard.Load(preset);
+            Driver.ResetSimulation(card.experiment,count);
+            FluidSurfaceFeature.View = card.initialView;
             HomeCamera();
             SyncGeometry();
         }
@@ -120,17 +122,33 @@ namespace FluidLab
         {
             if (!InputEnabled || Driver.ParticleCount == 0) return;
             if (Input.GetKeyDown(KeyCode.F1)) HidePanel = !HidePanel;
-            if (Input.GetKeyDown(KeyCode.Space)) Driver.Paused = !Driver.Paused;
-            if (Input.GetKeyDown(KeyCode.Period) && Driver.Paused) Driver.StepOnce();
-            if (Input.GetKeyDown(KeyCode.R)) Select(Driver.Preset, Driver.ParticleCount);
-            if (Input.GetKeyDown(KeyCode.G) && Driver.Preset == LabPreset.DamBreak) Driver.OpenGate();
+            if (!PointerOverPanel(Input.mousePosition))
+            {
+                if (Input.GetKeyDown(KeyCode.Space)) Driver.Paused = !Driver.Paused;
+                if (Input.GetKeyDown(KeyCode.Period) && Driver.Paused) Driver.StepOnce();
+                if (Input.GetKeyDown(KeyCode.R)) Select(Driver.Preset, Driver.ParticleCount);
+                if (Input.GetKeyDown(KeyCode.G) && Driver.Preset == LabPreset.DamBreak) Driver.OpenGate();
+                if (drag == Gesture.None)
+                {
+                    float turn = (Input.GetKey(KeyCode.RightArrow) ? 1 : 0) - (Input.GetKey(KeyCode.LeftArrow) ? 1 : 0);
+                    float tilt = (Input.GetKey(KeyCode.UpArrow) ? 1 : 0) - (Input.GetKey(KeyCode.DownArrow) ? 1 : 0);
+                    if (turn != 0 || tilt != 0)
+                    {
+                        float degrees = 48 * Mathf.Min(Time.unscaledDeltaTime,.05f);
+                        yaw = Mathf.Clamp(yaw+turn*degrees,-61,61);
+                        pitch = Mathf.Clamp(pitch+tilt*degrees,8,53);
+                        ApplyCamera();
+                    }
+                    if (Input.GetKeyDown(KeyCode.Home)) HomeCamera();
+                }
+            }
             RoutePointer(Input.mousePosition, Input.GetMouseButtonDown(0), Input.GetMouseButtonDown(1),
                 Input.GetMouseButton(0), Input.GetMouseButton(1), Input.mouseScrollDelta.y);
         }
 
         public void RoutePointer(Vector3 mouse, bool leftDown, bool rightDown, bool leftHeld, bool rightHeld, float wheel)
         {
-            bool overPanel = !HidePanel && PanelRect().Contains(new Vector2(mouse.x, Screen.height-mouse.y));
+            bool overPanel = PointerOverPanel(mouse);
             if (drag == Gesture.Obstacle && !leftHeld || drag == Gesture.Orbit && !rightHeld) drag = Gesture.None;
             if (drag == Gesture.None && overPanel) return;
             Ray ray = LabCamera.ScreenPointToRay(mouse);
@@ -161,6 +179,8 @@ namespace FluidLab
             lastMouse = mouse;
         }
 
+        bool PointerOverPanel(Vector3 mouse) => !HidePanel && PanelRect().Contains(new Vector2(mouse.x,Screen.height-mouse.y));
+
         bool HitProbe(Ray ray)
         {
             var center = Driver.ObstaclePosition;
@@ -181,6 +201,7 @@ namespace FluidLab
                 return;
             }
             panel = PanelRect();
+            if (Event.current.isKey && !panel.Contains(Event.current.mousePosition)) return;
             GUILayout.BeginArea(panel, GUI.skin.box);
             scroll = GUILayout.BeginScrollView(scroll);
             GUILayout.Label("<b>FluidLab</b>   /   Water bench");
@@ -203,7 +224,7 @@ namespace FluidLab
             GUILayout.Label("Drag probe");
             int shape = GUILayout.Toolbar((int)Driver.Shape,new[] {"Sphere","Box"});
             if (shape != (int)Driver.Shape) Driver.SetObstacleShape((ObstacleShape)shape);
-            GUILayout.Label("Left drag probe   ·   Right drag orbit\nWheel zoom   ·   F1 panel");
+            GUILayout.Label("Left drag probe   ·   Right drag orbit\nWheel zoom   ·   Arrows orbit   ·   F1 panel");
             diagnostics = GUILayout.Toggle(diagnostics,"Diagnostics");
             if (diagnostics)
             {

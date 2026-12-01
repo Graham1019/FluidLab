@@ -126,6 +126,7 @@ namespace FluidLab
             }
             var model = lab.Driver;
             lab.HidePanel = false;
+            yield return Capture("Inspect-controls");
             Vector3 priorCamera = lab.LabCamera.transform.position;
             Vector3 panelMouse = new Vector3(32,Screen.height-35,0);
             lab.RoutePointer(panelMouse,false,true,false,true,1);
@@ -165,7 +166,23 @@ namespace FluidLab
 
         IEnumerator Capture(string name)
         {
-            // Read back a real camera render, including the URP renderer feature, also in batch Editor.
+            if (!Application.isEditor)
+            {
+                // Read the presented window after camera, URP and IMGUI have finished this frame.
+                yield return new WaitForEndOfFrame();
+                var previous = RenderTexture.active;
+                var frame = new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
+                try
+                {
+                    RenderTexture.active = null;
+                    frame.ReadPixels(new Rect(0,0,frame.width,frame.height),0,0);
+                    frame.Apply();
+                    File.WriteAllBytes(Path.Combine(output,name+".png"),frame.EncodeToPNG());
+                }
+                finally { RenderTexture.active = previous; Destroy(frame); }
+                yield break;
+            }
+            // In batch Editor use a real Game Camera target without WaitForEndOfFrame.
             var camera = lab.LabCamera;
             var old = camera.targetTexture;
             var rt = RenderTexture.GetTemporary(Math.Max(1,camera.pixelWidth),Math.Max(1,camera.pixelHeight),24,RenderTextureFormat.ARGB32);

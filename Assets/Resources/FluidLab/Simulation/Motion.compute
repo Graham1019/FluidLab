@@ -24,7 +24,32 @@ float3 projectBox(float3 p, float3 center, float3 halfSize)
     return p;
 }
 
-float3 project(float3 p)
+// Sweep a segment against the slab faces before resolving any residual overlap.
+float3 sweepGate(float3 previous, float3 candidate)
+{
+    float left = _GateX - _GateHalf - _Radius;
+    float right = _GateX + _GateHalf + _Radius;
+    float bottom = _GateBottom - _Radius;
+    float3 d = candidate - previous;
+    if (previous.x <= left && candidate.x > left)
+    {
+        float entryY = previous.y + d.y * ((left - previous.x) / d.x);
+        if (entryY >= bottom) { candidate.x = left; return candidate; }
+    }
+    if (previous.x >= right && candidate.x < right)
+    {
+        float entryY = previous.y + d.y * ((right - previous.x) / d.x);
+        if (entryY >= bottom) { candidate.x = right; return candidate; }
+    }
+    if (previous.y <= bottom && candidate.y > bottom)
+    {
+        float entryX = previous.x + d.x * ((bottom - previous.y) / d.y);
+        if (entryX >= left && entryX <= right) candidate.y = bottom;
+    }
+    return candidate;
+}
+
+float3 project(float3 previous, float3 p)
 {
     if (!all((asuint(p) & 0x7f800000u) != 0x7f800000u))
     {
@@ -47,6 +72,7 @@ float3 project(float3 p)
     if (_GateEnabled != 0)
     {
         // Infinite slab in z, extending above the tank; the only reachable faces are ±x and bottom.
+        p = sweepGate(previous, p);
         float dx = p.x - _GateX, penX = _GateHalf + _Radius - abs(dx);
         float penY = p.y - (_GateBottom - _Radius);
         if (penX > 0 && penY > 0)
@@ -64,7 +90,7 @@ void Predict(uint id : SV_DispatchThreadID)
 {
     if (id >= (uint)_Count) return;
     float3 v = _Other[id].xyz + float3(0, _Gravity * _Dt, 0);
-    _Output[id] = float4(project(_Source[id].xyz + _Dt * v), 1);
+    _Output[id] = float4(project(_Source[id].xyz, _Source[id].xyz + _Dt * v), 1);
 }
 
 [numthreads(128,1,1)]
@@ -79,7 +105,7 @@ void ApplyCorrection(uint id : SV_DispatchThreadID)
         InterlockedAdd(_Events[3], 1u);
         correction *= maxCorrection * rsqrt(squared);
     }
-    _Output[id] = float4(project(_Source[id].xyz + correction), 1);
+    _Output[id] = float4(project(_Source[id].xyz, _Source[id].xyz + correction), 1);
 }
 
 [numthreads(128,1,1)]

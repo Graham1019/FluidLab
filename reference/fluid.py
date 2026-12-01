@@ -129,6 +129,41 @@ def box(p, center, extents):
     return tuple(result)
 
 
+
+def gate_sweep(start, end, gate_bottom, particle_radius):
+    """Clip a center segment against an x slab extending above the gate underside.
+
+    The center starts outside the expanded gate. Find the interval in [0,1] for
+    which all three half-spaces are satisfied, then slide along the entry plane.
+    """
+    left = -.12 - (.035 + particle_radius)
+    right = -.12 + (.035 + particle_radius)
+    underside = gate_bottom - particle_radius
+    enter, leave, face = 0., 1., None
+    # Each half-space has sign*(p[axis]-boundary) >= 0 on its interior.
+    for axis, boundary, sign in ((0, left, 1), (0, right, -1), (1, underside, 1)):
+        distance = sign * (start[axis] - boundary)
+        travel = sign * (end[axis] - start[axis])
+        if travel == 0.:
+            if distance < 0.:
+                return end
+            continue
+        crossing = -distance / travel
+        if travel > 0.:
+            if crossing > enter or (face is None and crossing == enter):
+                enter, face = crossing, (axis, boundary)
+        else:
+            leave = min(leave, crossing)
+        if enter > leave:
+            return end
+    if face is None:
+        return end
+    axis, boundary = face
+    projected = list(end)
+    projected[axis] = boundary
+    return tuple(projected)
+
+
 def advect(p, v, dt):
     return add(p,scale(add(v,(0.,-9.81*dt,0.)),dt))
 

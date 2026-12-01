@@ -147,11 +147,10 @@ namespace FluidLab
                     } while (probe.Measurements == previous);
                     var raw = AsyncGPUReadback.Request(metrics);
                     var rgb = AsyncGPUReadback.Request(appearance);
-                    while (!raw.done || !rgb.done)
-                    {
-                        yield return null;
-                        Require(Time.realtimeSinceStartupAsDouble < deadline, "Timed out reading " + c.Name);
-                    }
+                    // A completed readback can expire on the next frame. Consume both in
+                    // this test-only stall even if the driver finishes them on different frames.
+                    raw.WaitForCompletion();
+                    rgb.WaitForCompletion();
                     Require(!raw.hasError && !rgb.hasError, "Texture readback failed: " + c.Name);
                     var r = raw.GetData<Vector4>();
                     var a = rgb.GetData<Vector4>();

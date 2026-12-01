@@ -11,7 +11,7 @@ import unittest
 
 from . import fixtures
 from .fluid import (
-    HIGH, LOW, ZERO, Clock, Model, add, advect, box, constraints, container, dot,
+    HIGH, LOW, ZERO, Clock, Model, add, advect, box, constraints, container, dot, gate_sweep,
     norm, poly6, scale, sphere, spiky, sub, substep,
 )
 from .grid import Grid
@@ -63,6 +63,35 @@ class Integration(unittest.TestCase):
         for _ in range(3):
             clock.reset()
             self.assertEqual((clock.tick, clock.remainder, clock.dropped), (0, 0, 0))
+
+    def test_gate_sweep(self):
+        radius = .027
+        left, right = -.12-(.035+radius), -.12+(.035+radius)
+        high_y, near_y = .8, .54
+        gate_bottom = .5
+        underside = gate_bottom-radius
+        # Both endpoints of each high-speed segment lie outside the gate.
+        forward = gate_sweep((-.4,high_y,0.), (.21,high_y,.2), 0., radius)
+        reverse = gate_sweep((.22,high_y,.2), (-.4,high_y,0.), 0., radius)
+        self.assertEqual(forward, (left,high_y,.2))
+        self.assertEqual(reverse, (right,high_y,0.))
+        # Terminate just past the midplane. A nearest-face-only projection chooses the far side.
+        center = gate_sweep((-.4,near_y,0.), (-.1199,near_y,0.), gate_bottom, radius)
+        self.assertEqual(center, (left,near_y,0.))
+        aperture = (.3,underside-.001,0.)
+        self.assertEqual(gate_sweep((-.4,aperture[1],0.), aperture, gate_bottom, radius), aperture)
+        up = gate_sweep((-.12,.2,0.), (-.12,.8,.13), gate_bottom, radius)
+        self.assertEqual(up,(-.12,underside,.13))
+        slide = gate_sweep((-.4,.8,0.), (.2,.64,.4), gate_bottom, radius)
+        self.assertEqual(slide,(left,.64,.4))
+        # Endpoint-only mutant crosses the entire tank gate without a contact.
+        endpoint_only = box((.21,high_y,.2), (-.12,high_y,0.), (.035+radius,1.,1.))
+        with self.assertRaises(AssertionError):
+            self.assertEqual(endpoint_only, (left,high_y,.2))
+        RESULTS["gate_sweep"] = {"expanded_left_m":left, "expanded_right_m":right,
+                                 "closed_forward_x_m":forward[0], "closed_reverse_x_m":reverse[0],
+                                 "near_center_x_m":center[0], "aperture_end_x_m":aperture[0],
+                                 "underside_y_m":up[1], "endpoint_only_mutant_x_m":endpoint_only[0]}
 
     def test_projector_degeneracies(self):
         self.assertEqual(sphere(ZERO, ZERO, .25), (.25, 0, 0))

@@ -23,7 +23,7 @@ namespace FluidLab
             public int gridCases, maximumGridCells, denseCaseParticles, checkedNeighborPairs, crossedCellIds;
             public float gravityFinalY, gravityFinalVy, maxDensityErrorKg, maxLambdaErrorM2, maxDeltaErrorM;
             public float pressureDeltaDifferenceM, compressionBefore, compressionAfter;
-            public int stabilityParticles, stabilityTicks, stabilitySamples;
+            public int stabilityParticles, stabilityTicks, stabilitySamples, peakDownstreamAfterOpening;
             public float maxSpeed, positiveCompressionMean, positiveCompressionP95, nearFloorFraction;
             public uint correctionClamps;
         }
@@ -74,6 +74,25 @@ namespace FluidLab
                 report.gravityFinalVy = Read(state.Velocity)[0].y;
                 Require(Math.Abs(report.gravityFinalY - (1.6 - 9.81 * dt*dt*40*41/2)) < .0002, "gravity position");
                 Require(Math.Abs(report.gravityFinalVy + 9.81 * dt*40) < .001, "gravity velocity");
+            }
+
+            // Deliberately jump across both faces within one 32K substep.
+            var fine = new FluidParameters(32768);
+            var gatePoints = new[] {
+                Point(new Vector3(-.4f,.7f,0)), Point(new Vector3(.2f,.7f,0)),
+                Point(new Vector3(-.4f,.2f,0)), Point(new Vector3(FluidParameters.GateX,.2f,0))
+            };
+            using (var state = new ParticleSystemGpu(fine, gatePoints))
+            {
+                state.Velocity.SetData(new[] { new Vector4(80,0,0,0), new Vector4(-80,0,0,0),
+                    new Vector4(80,0,0,0), new Vector4(0,80,0,0) });
+                state.ConfigureMotion(dt, 0, new Vector3(1,.3f,0), ObstacleShape.Sphere, .45f, true);
+                state.Substep(0, false);
+                var p = Read(state.Positions);
+                Require(Mathf.Abs(p[0].x - (FluidParameters.GateX-FluidParameters.GateHalf-fine.radius)) < 2e-6f, "left gate sweep");
+                Require(Mathf.Abs(p[1].x - (FluidParameters.GateX+FluidParameters.GateHalf+fine.radius)) < 2e-6f, "right gate sweep");
+                Require(Mathf.Abs(p[2].x - (-.4f+80*dt)) < 2e-6f, "open aperture");
+                Require(Mathf.Abs(p[3].y - (.45f-fine.radius)) < 2e-6f, "gate underside sweep");
             }
 
             var center = new Vector3(.6f, .5f, 0);
@@ -261,6 +280,7 @@ namespace FluidLab
                     var diagnostics = Read(state.Diagnostics);
                     var positions = Read(state.Positions);
                     var velocities = Read(state.Velocity);
+                    int downstream = 0;
                     for (int i = 0; i < count; i++)
                     {
                         Vector3 p = positions[i];
@@ -269,12 +289,15 @@ namespace FluidLab
                         Vector3 lo = FluidParameters.Min + Vector3.one * (model.radius - 1e-5f);
                         Vector3 hi = FluidParameters.Max - Vector3.one * (model.radius - 1e-5f);
                         Require(p.x >= lo.x && p.y >= lo.y && p.z >= lo.z && p.x <= hi.x && p.y <= hi.y && p.z <= hi.z, "long-run tank boundary");
+                        if (tick <= 30) Require(p.x <= FluidParameters.GateX - FluidParameters.GateHalf - model.radius + 1e-5f, "escaped closed gate");
+                        if (p.x > FluidParameters.GateX + FluidParameters.GateHalf + model.radius) downstream++;
                         if (p.y < FluidParameters.Min.y + model.h) nearFloor++;
                         report.maxSpeed = Mathf.Max(report.maxSpeed, speed);
                         float positive = Mathf.Max(0, ratio - 1);
                         compression[report.stabilitySamples++] = positive;
                         report.positiveCompressionMean += positive / compression.Length;
                     }
+                    report.peakDownstreamAfterOpening = Math.Max(report.peakDownstreamAfterOpening, downstream);
                 }
                 uint[] events = ReadInts(state.Events);
                 report.correctionClamps = events[3];
@@ -283,6 +306,7 @@ namespace FluidLab
             Array.Sort(compression);
             report.positiveCompressionP95 = compression[(int)Math.Ceiling(.95*compression.Length)-1];
             report.nearFloorFraction = (float)nearFloor / report.stabilitySamples;
+            Require(report.peakDownstreamAfterOpening > 0, "opened gate remained impermeable");
             Require(report.nearFloorFraction > 0 && report.maxSpeed < 15 && report.positiveCompressionP95 < .35f,
                 "long-run pressure, speed or floor contact");
         }

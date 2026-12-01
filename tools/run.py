@@ -1,5 +1,6 @@
 """Single owner of local Unity invocations and the shared graphics lease."""
 import argparse
+import hashlib
 from contextlib import contextmanager
 import os
 from pathlib import Path
@@ -35,13 +36,14 @@ def lease(path, timeout):
                 if time.monotonic() >= deadline:
                     raise SystemExit(f"Busy: {path}. Retry after the current owner exits.")
                 time.sleep(1)
-        yield
+        yield handle
 
 
-def run_child(argv, timeout, env):
+def run_child(argv, timeout, env, handle):
     print("Launching", argv[0], flush=True)
     child = subprocess.Popen([str(v) for v in argv], cwd=ROOT, env=env,
-                             start_new_session=(os.name != "nt"))
+                             start_new_session=(os.name != "nt"),
+                             pass_fds=() if os.name == "nt" else (handle.fileno(),))
     try:
         return child.wait(timeout=timeout)
     finally:
@@ -95,6 +97,8 @@ def main():
             status = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=all"], cwd=ROOT)
             if status.strip():
                 p.error("Commit source and assets before stamping a build")
+            env["FLUIDLAB_DIGEST"] = hashlib.sha256(subprocess.check_output(
+                ["git", "ls-tree", "-rz", "HEAD", "--", "Assets", "Packages", "ProjectSettings"], cwd=ROOT)).hexdigest()
             env["FLUIDLAB_SHA"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT,text=True).strip()
         if args.job not in ("init", "edit-tests", "build") and sys.platform == "darwin":
             argv += ["-force-metal"]
@@ -102,7 +106,7 @@ def main():
     def stop(signum, frame):
         raise KeyboardInterrupt
     signal.signal(signal.SIGTERM, stop)
-    with lease(LOCK, args.wait):
+    with lease(LOCK, args.wait) as lock_handle:
         if args.job not in ("validate", "bench") and (ROOT / "Temp/UnityLockfile").exists():
             p.error("Unity project has a lock file. Close its owning Editor normally and retry.")
         if args.job in ("edit-tests", "play-tests"):
@@ -113,9 +117,14 @@ def main():
             success = output / "complete.json"
             if success.exists():
                 success.unlink()
-        rc = run_child(argv, args.timeout, env)
+        rc = run_child(argv, args.timeout, env, lock_handle)
         if rc:
             raise SystemExit(f"Unity exit {rc}; {log}")
+        if args.job == "build":
+            if subprocess.check_output(["git","status","--porcelain","--untracked-files=all"],cwd=ROOT).strip():
+                raise SystemExit("Unity changed project inputs during the build. Review, commit and rebuild before packaging.")
+            subprocess.run([sys.executable, str(ROOT/"tools/package_player.py"), "stamp", "--target", args.target,
+                            "--build-dir", str(output), "--expected-sha", env["FLUIDLAB_SHA"]], check=True)
         if args.job in ("edit-tests", "play-tests"):
             result = ET.parse(results).getroot()
             if result.get("result") != "Passed" or int(result.get("passed", "0")) < 1:

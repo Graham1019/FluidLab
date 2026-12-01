@@ -38,3 +38,5 @@ URP GPU 投影矩阵、逆投影矩阵、ComputeClipSpacePosition 及 LinearEyeD
 - 真实 Editor / Player 截图、人工视觉验收与上述数值读回各自记在 VALIDATION 和 USER_ACCEPTANCE 中。
 
 算法背景见 [NVIDIA 屏幕空间流体渲染](https://developer.download.nvidia.com/tools/docs/Fluid_Rendering_Alice.pdf)。接口参照 [Unity 6.3 Render Graph 手册](https://docs.unity.com/en-us/engine/6000.3/manual/render-pipelines/universal-render-pipeline/customizing-urp/render-graph) 和 [Unity Graphics 源码](https://github.com/Unity-Technologies/Graphics/tree/6000.3/staging/Packages/com.unity.render-pipelines.core/Runtime/RenderGraph)。仓库中的 C# 和 HLSL 为本项目实现。
+
+本机已在 6000.3.29f1 安装包内的 URP/Core 17.3.0 源码逐项核对 RecordRenderGraph、requiresIntermediateTexture、相机激活附件、UseTexture/UseBuffer、SetRenderAttachmentDepth、DrawProcedural、RTHandles.Alloc 及 GPU 投影辅助函数的签名。此项检查仅覆盖接口，实际导入和着色器执行的结果见 VALIDATION。

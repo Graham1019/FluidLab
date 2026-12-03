@@ -106,3 +106,13 @@
 | `UnityConnectSettings.asset` | A/B。引擎补齐 Dashboard 地址和 Insights 字段，迁移关闭的诊断开关。项目未链接云账号，分析和诊断仍关闭。 |
 
 Burst 在应用旁产生 `FluidLab_BurstDebugInformation_DoNotShip`。启动器将这份符号表保留在构建证据目录，交付清单覆盖实际 Player。十二项人工验收由 Graham 在已认证的 ZIP 上执行。[人工验收清单](USER_ACCEPTANCE.md)
+
+## Retina 窗口与验收图
+
+在 `2f66fb3` 上，完整导入、初始化、测试、相机和构建前后的文件均与提交逐项一致。独立构建清单记录了 167 个 Player 条目。首次用默认 Retina 运行 Player，1280×720 基线有效，Metal 把下一次请求的 961×573 分配为 962×574。启动器保留真实 PNG，运行因精确尺寸断言退出 1。保持同一二进制、同一断言，1× 实窗取得 1280×720 和 961×573 两次 Water 合成及实际屏幕像素，两次均处于暂停的 tick 1。正式 Mac 验证通过子进程的 Foundation 参数域选择 1×，普通双击启动沿用用户的 Retina 设置。[恢复与失败指纹](evidence/f62/recovery.json)
+
+以下三张图取自该候选的 Game Camera，分辨率均为 640×480，图像与运行回执的 SHA-256 已核对。[截图来源](evidence/f62/editor/source.json)
+
+| Dam Break · Water | Stir · Water | Inspect · Particles |
+| --- | --- | --- |
+| ![Dam Break](evidence/f62/editor/DamBreak-Water.png) | ![Stir](evidence/f62/editor/Stir-Water.png) | ![Inspect](evidence/f62/editor/Inspect-Particles.png) |

@@ -51,7 +51,7 @@ python3 tools/package_player.py package --target StandaloneOSX --expected-sha "$
 python3 tools/benchmark.py --target StandaloneOSX --expected-sha "$candidate" --player "$player"
 ```
 
-构建使用 Release、Mono、CleanBuildCache 和 StrictMode。默认构建目录需为空。保留旧构建时先完整移动其目录，或用 `--out` 选择新目录并将它传给打包器的 `--build-dir`。构建完成后记录整个 Player 清单、内外 build-info.json、架构、Unity 与 URP 版本。验证和采样会核对提交、输入摘要、目标、配置、完整负载和新运行 ID。日志、截图哈希、基准原始轮次均需属于本次运行。实窗验证在同一暂停 tick 捕获 1280×720 和 961×573 的最终 Water 合成。
+构建使用 Release、Mono、CleanBuildCache 和 StrictMode。默认构建目录需为空。保留旧构建时先完整移动其目录，或用 `--out` 选择新目录并将它传给打包器的 `--build-dir`。构建完成后记录整个 Player 清单、内外 build-info.json、架构、Unity 与 URP 版本。验证和采样会核对提交、输入摘要、目标、配置、完整负载和新运行 ID。日志、截图哈希、基准原始轮次均需属于本次运行。macOS 自动验证用进程局部的 1× 窗口，在同一暂停 tick 捕获 1280×720 和 961×573 的真实 Water 合成。普通启动和 benchmark 继续使用默认显示配置。
 
 `package --validate-moved` 在仓库外的中文空格目录解压并核对完整清单，以解压目录中的 Player 为工作目录实际启动。发布到本机 `Artifacts/packages/` 的内容含 ZIP、SHA-256、回执和移动验证证据。人工验收时另行解压完整 ZIP，Finder 双击其中的 `Player/FluidLab.app`。Windows 使用 `--target StandaloneWindows64`、`Player/FluidLab.exe` 和开发机上记录的同一完整 SHA，在 Windows x64 上运行验证与移动包测试。
 

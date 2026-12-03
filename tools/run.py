@@ -232,6 +232,11 @@ def main():
         argv = [args.player.resolve(), "-fluidlab", args.job, "-fluid-out", output,
                 "-fluid-count", str(args.count), "-screen-width", "1280", "-screen-height", "720",
                 "-screen-fullscreen", "0", "-logFile", log]
+        # macOS rounds odd drawable sizes to whole Cocoa points at 2x. Unity reads this
+        # NSNumber from standardUserDefaults. NSArgumentDomain lasts only for this child;
+        # Unity's own -screen-retina-ready switch writes the user's persistent preference.
+        if args.job == "validate" and args.target == "StandaloneOSX":
+            argv += ["-Screenmanager Is Retina Ready", "<integer>0</integer>"]
     else:
         if not Path(args.editor).is_file():
             p.error(f"Missing Editor {VERSION}: {args.editor}")
@@ -273,6 +278,8 @@ def main():
         if player_job:
             cwd, build, payload = package.verify_player(args.player, args.target, expected)
             request.update(build=build, payloadSha256=payload, particles=args.count)
+            if args.job == "validate" and args.target == "StandaloneOSX":
+                request["screenRetinaReady"] = False
         else:
             before = source_snapshot()
             package.write_json(output / "inputs-before.json", before)

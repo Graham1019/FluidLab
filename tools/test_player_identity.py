@@ -121,6 +121,7 @@ class PlayerIdentityTests(unittest.TestCase):
         def child(argv, timeout, env, handle, cwd):
             # Exercise the real subprocess launcher with the cwd chosen by run.main.
             self.assertEqual(argv[0], self.player)
+            self.assertNotIn("-Screenmanager Is Retina Ready", argv)
             self.assertEqual(launch(probe, timeout, env, handle, cwd=cwd), 0)
             return 1
 
@@ -129,6 +130,62 @@ class PlayerIdentityTests(unittest.TestCase):
         self.assertEqual(Path(report.read_text(encoding="utf-8")), self.player.parent)
         self.assertFalse(self.player.parent.is_relative_to(run.ROOT))
         self.assertEqual(json.loads((self.out/"run-request.json").read_text())["cwd"], str(self.player.parent))
+
+    def test_macos_retina_override_is_scoped_to_validation_on_timeout(self):
+        for job in ("validate", "bench"):
+            self.out = self.folder / job
+            def child(argv, timeout, env, handle, cwd):
+                self.assertNotIn("-screen-retina-ready", argv)
+                if job == "validate":
+                    option = argv.index("-Screenmanager Is Retina Ready")
+                    self.assertEqual(argv[option+1], "<integer>0</integer>")
+                else:
+                    self.assertNotIn("-Screenmanager Is Retina Ready", argv)
+                raise subprocess.TimeoutExpired(argv, 1)
+
+            with self.subTest(job=job), patch.object(package, "verify_player", return_value=self.verify()), \
+                    self.assertRaises(subprocess.TimeoutExpired):
+                self.invoke(job, child, ["--target","StandaloneOSX"])
+            result = json.loads((self.out/"process-result.json").read_text())
+            request = json.loads((self.out/"run-request.json").read_text())
+            self.assertEqual(result["error"], "TimeoutExpired")
+            self.assertEqual(request.get("screenRetinaReady"), False if job == "validate" else None)
+
+    @unittest.skipUnless(sys.platform == "darwin", "Uses Apple's NSUserDefaults")
+    def test_native_retina_argument_overrides_absent_zero_and_one_without_saving(self):
+        # Use Foundation with a process-local fallback to exercise the same numeric lookup
+        # as Unity's native Player. The probe never opens a window or writes preferences.
+        probe = self.folder/"read-preference"
+        source = self.folder/"read-preference.m"
+        source.write_text('''
+#import <Foundation/Foundation.h>
+int main(int argc, const char *argv[]) {
+    @autoreleasepool {
+        NSString *key = @"Screenmanager Is Retina Ready";
+        NSUserDefaults *prefs = NSUserDefaults.standardUserDefaults;
+        NSString *seed = [NSString stringWithUTF8String:argv[1]];
+        if (![seed isEqualToString:@"absent"])
+            [prefs registerDefaults:@{key: @(seed.intValue)}];
+        id value = [prefs valueForKey:key];
+        if (value && ![value isKindOfClass:NSNumber.class]) return 1;
+        id original = [prefs volatileDomainForName:NSRegistrationDomain][key];
+        printf("%s %s", original ? [[original description] UTF8String] : "absent",
+               value ? [[value description] UTF8String] : "absent");
+    }
+    return 0;
+}
+''', encoding="utf-8")
+        subprocess.run(["xcrun","clang","-fobjc-arc","-framework","Foundation",source,"-o",probe],check=True)
+
+        def child(argv, timeout, env, handle, cwd):
+            for prior in ("absent", "0", "1"):
+                for options, expected in (([], prior), (argv[1:], "0"), ([], prior)):
+                    observed = subprocess.check_output([probe, prior, *options], text=True)
+                    self.assertEqual(observed, prior + " " + expected)
+            return 1
+
+        with patch.object(package, "verify_player", return_value=self.verify()), self.assertRaisesRegex(SystemExit, "exit 1"):
+            self.invoke("validate", child, ["--target","StandaloneOSX"])
 
     def test_existing_evidence_is_never_reused(self):
         self.out.mkdir()

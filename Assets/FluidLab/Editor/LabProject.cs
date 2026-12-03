@@ -238,7 +238,9 @@ namespace FluidLab.Editor
             EditorSceneManager.OpenScene(ScenePath);
             Environment.SetEnvironmentVariable("FLUIDLAB_EDITOR_CAPTURE","1");
             ConnectEditorCapture();
-            EditorApplication.EnterPlaymode();
+            // On a fresh checkout Search creates its local index on the first Editor update.
+            // Let startup callbacks run in Edit Mode before they lose permission to create it.
+            EditorApplication.delayCall += () => EditorApplication.EnterPlaymode();
         }
 
         [InitializeOnLoadMethod]

@@ -1,0 +1,6 @@
+Windows SDK 10.0.26100.0 fxc, cs_5_0, Motion.compute Predict
+Submission: 0e61c37c01e0abad4b7b13b99578e9ffddd25924
+GitHub Actions job: https://github.com/Graham1019/FluidLab/actions/runs/47050939559/job/144062406017
+2026-12-03T06:34:02.7882987Z D:\a\FluidLab\FluidLab\Assets\Resources\FluidLab\Simulation\Motion.compute(86,44-50): error X3500: array reference cannot be used as an l-value; not natively addressable
+2026-12-03T06:34:02.7885058Z compilation failed; no code produced
+2026-12-03T06:34:02.9298708Z ##[error]Process completed with exit code 1.

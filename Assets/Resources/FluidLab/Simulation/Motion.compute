@@ -83,7 +83,13 @@ float3 sweepBox(float3 p, float3 start, float3 end, float3 halfSize)
         }
         if (enter < 0 || enter >= leave) return p;
     }
-    if (side * end[face] < halfSize[face]) p[face] = _Obstacle[face] + side * halfSize[face];
+    if (side * end[face] < halfSize[face])
+    {
+        float contact = _Obstacle[face] + side * halfSize[face];
+        if (face == 0) p.x = contact;
+        else if (face == 1) p.y = contact;
+        else p.z = contact;
+    }
     return p;
 }
 
@@ -185,8 +191,8 @@ float3 removeOverlapRecovery(float3 oldPosition, float3 freeDisplacement, float3
         if (any(margin <= 0)) return displacement;
         int face = nearestBoxFace(margin);
         depth = margin[face];
-        normal = float3(0, 0, 0);
-        normal[face] = start[face] >= 0 ? 1 : -1;
+        float signOnFace = start[face] >= 0 ? 1 : -1;
+        normal = float3(face == 0 ? signOnFace : 0, face == 1 ? signOnFace : 0, face == 2 ? signOnFace : 0);
     }
     float residual = max(0.0, depth - dot(relativeTravel, normal));
     float recovery = min(depth, min(residual, max(0.0, dot(displacement, normal))));

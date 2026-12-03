@@ -20,6 +20,7 @@ namespace FluidLab
         [Serializable] public sealed class Report
         {
             public ComputeProbe.Result probe;
+            public int sweptObstacleChecks;
             public int gridCases, maximumGridCells, denseCaseParticles, checkedNeighborPairs, crossedCellIds;
             public float gravityFinalY, gravityFinalVy, maxDensityErrorKg, maxLambdaErrorM2, maxDeltaErrorM;
             public float pressureDeltaDifferenceM, compressionBefore, compressionAfter;
@@ -105,7 +106,33 @@ namespace FluidLab
                 var expected = shape == ObstacleShape.Sphere ? center + Vector3.right * (FluidParameters.SphereRadius + model.radius)
                     : center + Vector3.forward * (FluidParameters.HalfBox.z + model.radius);
                 Require(Vector3.Distance(pos[0], expected) < 2e-6f, shape + " center projection");
+                Require(((Vector3)Read(state.Velocity)[0]).magnitude < 2e-5f, shape + " rest after overlap repair");
                 Require(Vector3.Distance(pos[1], FluidParameters.Min + Vector3.one * model.radius) < 2e-6f, "tank corner");
+            }
+
+            foreach (ObstacleShape shape in Enum.GetValues(typeof(ObstacleShape)))
+            {
+                float width = (shape == ObstacleShape.Sphere ? FluidParameters.SphereRadius : FluidParameters.HalfBox.x) + model.radius;
+                var left = center - Vector3.right * .5f;
+                var right = center + Vector3.right * .5f;
+                using (var state = new ParticleSystemGpu(model, new[] { Point(left), Point(right) }))
+                {
+                    state.Velocity.SetData(new[] { new Vector4(120,0,0,0), new Vector4(-120,0,0,0) });
+                    state.ConfigureMotion(dt, 0, center, shape, 0, false);
+                    state.Substep(0, false);
+                    var pos = Read(state.Positions);
+                    Require(Vector3.Distance(pos[0], center - Vector3.right * width) < 2e-6f, shape + " forward sweep");
+                    Require(Vector3.Distance(pos[1], center + Vector3.right * width) < 2e-6f, shape + " reverse sweep");
+                    report.sweptObstacleChecks += 2;
+                }
+                using (var state = new ParticleSystemGpu(model, new[] { Point(center) }))
+                {
+                    state.ConfigureMotion(dt, 0, right, shape, 0, false, right - left);
+                    state.Substep(3, false);
+                    Require(Vector3.Distance(Read(state.Positions)[0], right + Vector3.right * width) < 2e-6f,
+                        shape + " translating obstacle and three stationary-pose corrections");
+                    report.sweptObstacleChecks++;
+                }
             }
         }
 

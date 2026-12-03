@@ -7,3 +7,7 @@
 *.meta text eol=lf
 *.json text eol=lf
 *.asmdef text eol=lf
+*.py text eol=lf
+*.m text eol=lf
+*.cpp text eol=lf
+ProjectSettings/ProjectVersion.txt text eol=lf

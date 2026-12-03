@@ -4,21 +4,20 @@ Place dxcapi.h and WinAdapter.h from Microsoft's DXC v1.8.2505.1 in --dxc-header
 The tiny launcher calls the public DXC 3 API. It never starts an Editor or GPU process.
 """
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import plistlib
 import re
 import subprocess
 import tempfile
+import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/native_metal"))
+from provenance import check_unchanged, digest, source_receipt
+
 SOURCES = ROOT / "Assets/Resources/FluidLab"
 PUBLIC_HEADERS = "https://github.com/microsoft/DirectXShaderCompiler/tree/v1.8.2505.1/include/dxc"
-
-
-def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def compile_entries(directory, editor, headers):
@@ -41,8 +40,6 @@ def compile_entries(directory, editor, headers):
                  "ShaderLab import, render-state integration, actual D3D11 bytecode and Metal execution are separate.",
         "editor": version, "urp": urp, "dxc_sha256": digest(library), "dxc_headers_source": PUBLIC_HEADERS,
         "dxc_headers_sha256": {p: digest(headers/p) for p in ("dxcapi.h", "WinAdapter.h")},
-        "source_sha256": {str(p.relative_to(ROOT)):digest(p) for p in sorted(SOURCES.rglob("*"))
-                          if p.suffix in {".shader",".hlsl"} and "Simulation" not in p.parts},
         "unsigned_dxil": True,
         "spirv_val": subprocess.check_output(["spirv-val", "--version"], text=True).splitlines()[0],
         "passes": [],
@@ -91,9 +88,16 @@ def main():
     parser.add_argument("--dxc-headers",type=Path,required=True,help="Directory of public v1.8.2505.1 DXC API headers")
     parser.add_argument("--report",type=Path)
     args = parser.parse_args()
+    if args.report:
+        inputs = [p for p in SOURCES.rglob("*") if p.suffix in {".shader",".hlsl"} and "Simulation" not in p.parts]
+        inputs += [Path(__file__).resolve(), Path(__file__).with_name("dxc_stage.cpp"), ROOT/"tools/native_metal/provenance.py",
+                   ROOT/"ProjectSettings/ProjectVersion.txt", ROOT/"Packages/manifest.json"]
+        receipt = source_receipt(inputs)
     with tempfile.TemporaryDirectory(prefix="fluidlab-dxc-") as tmp:
         report = compile_entries(Path(tmp),args.editor.resolve(),args.dxc_headers.resolve())
     if args.report:
+        check_unchanged(receipt)
+        report.update(receipt)
         args.report.write_text(json.dumps(report,indent=2)+"\n")
     print(f"Compiled {len(report['passes'])} raster-stage/platform combinations")
 

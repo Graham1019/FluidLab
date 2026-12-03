@@ -41,7 +41,7 @@ namespace FluidLab
 
         GraphicsBuffer Stream() => Storage.Allocate(Count, 16);
 
-        internal void ConfigureMotion(float dt, float gravity, Vector3 obstacle, ObstacleShape shape, float gate, bool hasGate)
+        internal void ConfigureMotion(float dt, float gravity, Vector3 obstacle, ObstacleShape shape, float gate, bool hasGate, Vector3 obstacleTravel = default)
         {
             motion.SetInt("_Count", Count); motion.SetInt("_Shape", (int)shape); motion.SetInt("_GateEnabled", hasGate ? 1 : 0);
             motion.SetFloat("_Dt", dt); motion.SetFloat("_Gravity", gravity);
@@ -49,6 +49,7 @@ namespace FluidLab
             motion.SetFloat("_Radius", Model.radius); motion.SetFloat("_H", Model.h);
             motion.SetVector("_Obstacle", obstacle); motion.SetFloat("_ObstacleRadius", FluidParameters.SphereRadius);
             motion.SetVector("_HalfBox", FluidParameters.HalfBox);
+            motion.SetVector("_ObstacleTravel", obstacleTravel);
             motion.SetFloat("_GateX", FluidParameters.GateX); motion.SetFloat("_GateHalf", FluidParameters.GateHalf);
             motion.SetFloat("_GateBottom", gate);
         }

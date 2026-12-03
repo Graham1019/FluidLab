@@ -131,9 +131,11 @@ namespace FluidLab
             {
                 float maxTravel = .25f * Spacing;
                 if ((ObstacleTarget - ObstaclePosition).sqrMagnitude > maxTravel * maxTravel) DragLimitedSubsteps++;
+                var previousObstacle = ObstaclePosition;
                 ObstaclePosition = Vector3.MoveTowards(ObstaclePosition, ObstacleTarget, maxTravel);
                 if (GateOpening) GateBottom = Mathf.MoveTowards(GateBottom, TankMax.y + 2*Radius, Mathf.Min(1.5f * dt, maxTravel));
-                system.ConfigureMotion(dt, -9.81f * GravityScale, ObstaclePosition, Shape, GateBottom, Preset == LabPreset.DamBreak);
+                system.ConfigureMotion(dt, -9.81f * GravityScale, ObstaclePosition, Shape, GateBottom,
+                    Preset == LabPreset.DamBreak, ObstaclePosition - previousObstacle);
                 system.Substep(Iterations, s == FluidParameters.Substeps - 1);
             }
             Tick++;

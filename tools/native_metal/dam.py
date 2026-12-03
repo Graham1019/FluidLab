@@ -1,6 +1,5 @@
 """Native correctness run of the published Dam Break schedule, with explicit GPU checkpoints."""
 import argparse
-import hashlib
 import json
 import math
 from pathlib import Path
@@ -9,7 +8,9 @@ import struct
 import subprocess
 import tempfile
 
-from check import ROOT, SHADERS, Plan, gpu_lease, grid, pack, pbf_constants, require
+from check import HARNESS, ROOT, SHADERS, Plan, gpu_lease, grid, pack, pbf_constants, require
+from provenance import check_unchanged, source_receipt
+from dam_metrics import gate_counts, collision_failures
 
 
 def f32(x):
@@ -61,7 +62,7 @@ def make_dam(plan, ticks, count):
                 gate = min(f32(maximum[1]+2*radius),f32(gate+min(f32(1.5*dt),f32(.25*s))))
             cfg = dict(_Count=count,_Shape=0,_GateEnabled=1,_H=h,_Dt=dt,_Gravity=f32(-9.81),_Radius=radius,
                        _GateBottom=gate,_GateX=f32(-.12),_GateHalf=f32(.035),_ObstacleRadius=f32(.18),
-                       _Min=minimum,_Max=maximum,_Obstacle=(.62,.30,0),_HalfBox=(.18,.21,.17))
+                       _Min=minimum,_Max=maximum,_Obstacle=(.62,.30,0),_ObstacleTravel=(0.,0.,0.),_HalfBox=(.18,.21,.17))
             def motion(kernel, a, b, out):
                 plan.dispatch("Motion",kernel,count,cfg,dict(_Source=a,_Other=b,_Output=out,_Events="dam-events"))
             read, write = work_a, work_b
@@ -102,7 +103,7 @@ def assess(samples, cfg):
         require(offsets[0]==0 and offsets[-1]==n and all(a<=b for a,b in zip(offsets,offsets[1:])),"invalid offsets")
         require(sorted(ids)==list(range(n)),"scatter lost IDs")
         positive = sorted(max(0,d[0]-1) for d in density)
-        past = sum(p[0]>-.12+.035+r for p in pos)
+        near_plane_violations, past = gate_counts(pos, r, tick <= cfg["opening_after_tick"])
         # Stable IDs make sampled return flow observable even when scatter order changes.
         obstacle_x, obstacle_y, obstacle_radius = .62, .30, .18+r
         downstream = {i for i,p in enumerate(pos) if p[0] > obstacle_x+obstacle_radius}
@@ -111,6 +112,8 @@ def assess(samples, cfg):
         distances = [math.sqrt((p[0]-obstacle_x)**2+(p[1]-obstacle_y)**2+p[2]**2) for p in pos]
         rows.append(dict(tick=tick,bounds_min=low,bounds_max=high,
                          min_clearance_to_sphere=min(distances)-obstacle_radius,
+                         sphere_penetrations=sum(d < obstacle_radius-2e-5 for d in distances),
+                         closed_gate_violations=near_plane_violations,
                          particles_downstream_of_sphere=len(downstream),
                          previously_downstream_now_upstream=returned,
                          particles_at_sphere_contact=sum(abs(distance-obstacle_radius)<2e-5 for distance in distances),
@@ -128,6 +131,11 @@ def main():
     parser.add_argument("--out",type=Path)
     parser.add_argument("--wait",type=int,default=120)
     args = parser.parse_args()
+    files = [*sorted(SHADERS.glob("*.compute")),SHADERS/"Coordinates.hlsl"]
+    files += [ROOT/"Assets/FluidLab/Simulation"/(f+".cs") for f in
+              ("FluidParameters","GpuGrid","ParticleSystemGpu","SimulationDriver")]
+    files += HARNESS + [Path(__file__).resolve(), Path(__file__).with_name("dam_metrics.py")]
+    receipt = source_receipt(files) if args.out else {}
     with tempfile.TemporaryDirectory(prefix="fluidlab-dam-") as temp:
         folder = Path(temp)
         subprocess.run(["xcrun","clang","-fobjc-arc","-framework","Foundation","-framework","Metal",
@@ -137,21 +145,15 @@ def main():
         with gpu_lease(args.wait) as fd:
             device = plan.submit(fd)
             result = assess(samples,cfg)
-        failures = []
-        for row in result:
-            if row["tick"] <= cfg["opening_after_tick"] and row["particles_beyond_gate"] > 0:
-                failures.append(f"Closed gate leaked {row['particles_beyond_gate']} particles at tick {row['tick']}")
-            if row["min_clearance_to_sphere"] < -2e-5:
-                failures.append(f"Stationary sphere penetration at tick {row['tick']}")
+        failures = collision_failures(result)
         if result[-1]["particles_beyond_gate"] == 0:
             failures.append("Dam failed to flow after lifting")
-        files = [*sorted(SHADERS.glob("*.compute")),SHADERS/"Coordinates.hlsl"]
-        files += [ROOT/"Assets/FluidLab/Simulation"/(f+".cs") for f in
-                  ("FluidParameters","GpuGrid","ParticleSystemGpu","SimulationDriver")]
+        if receipt:
+            check_unchanged(receipt)
         report = dict(scope="Native Metal compute schedule. Correctness checkpoints, without Unity, drawing or frame timing.",
                       os=platform.platform(),device=device,configuration=cfg,samples=result,assertion_failures=failures,validation_exit=int(bool(failures)),
                       event_order=["invalid grid inputs","invalid projected positions","scatter errors","correction cap"],
-                      source_sha256={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in files})
+                      **receipt)
         text = json.dumps(report,indent=2,allow_nan=False)+"\n"
         if args.out:
             args.out.parent.mkdir(parents=True,exist_ok=True)

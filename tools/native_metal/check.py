@@ -13,7 +13,10 @@ import subprocess
 import tempfile
 import time
 
-ROOT = Path(__file__).resolve().parents[2]
+from provenance import ROOT, check_unchanged, digest, source_receipt
+
+HOST = Path(__file__).with_name("dispatch.m")
+HARNESS = [Path(__file__).resolve(), HOST, Path(__file__).with_name("provenance.py")]
 SHADERS = ROOT / "Assets/Resources/FluidLab/Simulation"
 LOCK = Path.home() / "Library/Caches/GrahamGraphicsLab/gpu-validation.lock"
 
@@ -45,8 +48,9 @@ def require(ok, label):
 
 
 class Plan:
-    def __init__(self, folder):
+    def __init__(self, folder, shaders=SHADERS):
         self.folder = folder
+        self.shaders = shaders
         self.kernels = {}
         self.reflection = {}
         self.buffers = {}
@@ -71,7 +75,7 @@ class Plan:
             spv = self.folder / (entry + ".spv")
             msl = self.folder / (entry + ".metal")
             subprocess.run(["glslang","-D","-e",entry,"-S","comp","-V","--auto-map-bindings",
-                            "--hlsl-offsets","-o",spv,SHADERS/(shader+".compute")],check=True,stdout=subprocess.DEVNULL)
+                            "--hlsl-offsets","-o",spv,self.shaders/(shader+".compute")],check=True,stdout=subprocess.DEVNULL)
             self.reflection[entry] = json.loads(subprocess.check_output(["spirv-cross",spv,"--reflect"]))
             subprocess.run(["spirv-cross",spv,"--msl","--msl-version","23000","--msl-decoration-binding",
                             "--rename-entry-point",entry,"fluidMain","comp","--output",msl],check=True)
@@ -100,7 +104,9 @@ class Plan:
         path.write_text(json.dumps(dict(kernels=self.kernels,buffers=self.buffers,reads=self.reads,
                                         operations=self.operations,snapshots=self.snapshots,device_output=str(info))))
         result = subprocess.run([self.folder/"dispatch",path],check=True,timeout=180,pass_fds=(fd,))
-        return dict(json.loads(info.read_text()), process_exit=result.returncode)
+        return dict(json.loads(info.read_text()), process_exit=result.returncode,
+                    host_sha256=digest(self.folder / "dispatch"),
+                    msl_sha256={entry:digest(Path(file)) for entry,file in self.kernels.items()})
 
 
 def grid(plan, tag, positions, domain, dims, support, resident=None):
@@ -186,7 +192,7 @@ def make_plan(plan, fixture):
     # Motion fixture checks gravity and both fallback directions at obstacle centers.
     settings = dict(g,_Shape=0,_GateEnabled=0,_Count=2,_Dt=1/120,_Gravity=-9.81,
                     _Radius=.027,_GateBottom=2.,_GateX=-.12,_GateHalf=.035,_ObstacleRadius=.18,
-                    _Obstacle=(.5,.5,.5),_HalfBox=(.18,.21,.17))
+                    _Obstacle=(.5,.5,.5),_ObstacleTravel=(0.,0.,0.),_HalfBox=(.18,.21,.17))
     initial = plan.buffer("motion-pos",pack("4f",[(0,1,0,1),(.5,.5,.5,1)]))
     zeros = plan.buffer("motion-zero",bytes(32))
     events = plan.buffer("motion-events",bytes(16))
@@ -268,6 +274,8 @@ def main():
     parser.add_argument("--wait",type=int,default=120)
     args = parser.parse_args()
     fixture_path = SHADERS/"ReferenceFixture.json"
+    files = [*SHADERS.glob("*.compute"), SHADERS/"Coordinates.hlsl", fixture_path] + HARNESS
+    receipt = source_receipt(files) if args.out else {}
     fixture = json.loads(fixture_path.read_text())
     with tempfile.TemporaryDirectory(prefix="fluidlab-metal-") as temp:
         folder = Path(temp)
@@ -281,11 +289,12 @@ def main():
         with gpu_lease(args.wait) as fd:
             device = plan.submit(fd)
             results = assess(plan,fixture,levels)
-        files = sorted([*SHADERS.glob("*.compute"),SHADERS/"Coordinates.hlsl",fixture_path])
+        if receipt:
+            check_unchanged(receipt)
         report = dict(scope="Native Metal compute fixture; independent of Unity, Render Graph and Player.",
                       os=platform.platform(), device=device,
                       glslang=subprocess.check_output(["glslang","--version"],text=True).splitlines()[0],
-                      source_sha256={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in files},results=results)
+                      results=results, **receipt)
         encoded = json.dumps(report,indent=2,allow_nan=False)+"\n"
         if args.out:
             args.out.parent.mkdir(parents=True,exist_ok=True)

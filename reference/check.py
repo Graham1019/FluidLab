@@ -11,8 +11,8 @@ import unittest
 
 from . import fixtures
 from .fluid import (
-    HIGH, LOW, ZERO, Clock, Model, add, advect, box, constraints, container, dot, gate_sweep,
-    norm, poly6, scale, sphere, spiky, sub, substep,
+    HIGH, LOW, ZERO, Clock, Model, add, advect, box, constraints, contact_velocity, container, dot, gate_sweep,
+    norm, poly6, scale, sphere, spiky, sub, substep, sweep_box, sweep_sphere,
 )
 from .grid import Grid
 from .optics import intersect_water, ray_for_pixel, transmission
@@ -99,6 +99,87 @@ class Integration(unittest.TestCase):
         self.assertEqual(box(ZERO, ZERO, (.3, .3, .3)), (.3, 0, 0))
         self.assertEqual(box((.1, -.2, 0), ZERO, (.3, .3, .3)), (.1, -.3, 0))
         self.assertEqual(container((-9, -9, 9), .25), (LOW[0]+.25, LOW[1]+.25, HIGH[2]-.25))
+
+
+class ObstacleContact(unittest.TestCase):
+    # Binary fractions separate tangency from a near miss without decimal rounding.
+    radius = .25
+    half = (.25, .3125, .21875)
+    shapes = ((sweep_sphere, radius), (sweep_box, half))
+
+    def assertPoint(self, actual, expected):
+        self.assertLess(math.dist(actual, expected), 1e-12, (actual, expected))
+
+    def test_fast_sweep_both_faces_and_particle_radius(self):
+        for sweep, expanded in self.shapes:
+            for side in (-1, 1):
+                start = (side * .75, 0., 0.)
+                end = (-side * .625, 0., 0.)
+                contact = sweep(start, end, ZERO, ZERO, expanded)
+                self.assertPoint(contact, (side * .25, 0., 0.))
+                # A second inward step from an existing contact should stay there.
+                self.assertPoint(sweep(contact, end, ZERO, ZERO, expanded), contact)
+                self.assertPoint(sweep(contact, start, ZERO, ZERO, expanded), start)
+        RESULTS["obstacle_sweep"] = {"expanded_x_radius_m": self.radius, "crossing_end_x_m": .625,
+                                     "corrected_forward_x_m": -.25, "corrected_reverse_x_m": .25}
+
+    def test_sphere_glancing_tangent_and_miss(self):
+        for height in (self.radius - .001, self.radius, self.radius + .001):
+            start, end = (-.75, height, 0.), (.75, height, 0.)
+            actual = sweep_sphere(start, end, ZERO, ZERO, self.radius)
+            if height < self.radius:
+                normal = (-math.sqrt(1 - (height / self.radius)**2), height / self.radius, 0.)
+                self.assertAlmostEqual(dot(actual, normal), self.radius)
+                self.assertAlmostEqual(dot(sub(actual, end), (-normal[1], normal[0], 0.)), 0.)
+                self.assertLess(norm(sub(actual, start)), norm(sub(end, start)))
+            else:
+                self.assertPoint(actual, end)
+
+    def test_box_glancing_edges_parallel_axes_and_miss(self):
+        for height in (self.half[1] - .001, self.half[1], self.half[1] + .001):
+            start, end = (-.75, height, -.1), (.75, height, .1)
+            actual = sweep_box(start, end, ZERO, ZERO, self.half)
+            self.assertPoint(actual, (-.25, height, .1) if height < self.half[1] else end)
+        # First contact at the x/y edge. X breaks a simultaneous entering-face tie.
+        self.assertPoint(sweep_box((-.75, -.8125, 0.), (.75, .6875, 0.), ZERO, ZERO, self.half),
+                         (-.25, .6875, 0.))
+
+    def test_translating_shapes_and_fixed_correction_pose(self):
+        for sweep, expanded in self.shapes:
+            # Static particle, obstacle crosses it completely in one prediction.
+            old, new = (-.625, 0., 0.), (.625, 0., 0.)
+            pushed = sweep(ZERO, ZERO, old, new, expanded)
+            self.assertPoint(pushed, (.875, 0., 0.))
+            self.assertPoint(sweep(pushed, (.875 - .03, .01, 0.), new, new, expanded),
+                             (.875, .01, 0.))
+            # Entire path translated with the obstacle, zero relative velocity.
+            self.assertPoint(sweep((-.625, .5, 0.), (.625, .5, 0.), old, new, expanded),
+                             (.625, .5, 0.))
+
+    def test_overlap_recovery_velocity(self):
+        dt = 1 / 120
+        for sweep, expanded in self.shapes:
+            def velocity(start, free_end, new_center):
+                final = sweep(start, free_end, ZERO, new_center, expanded)
+                return contact_velocity(start, free_end, final, ZERO, new_center, expanded, sweep, dt)
+
+            self.assertPoint(velocity(ZERO, ZERO, ZERO), ZERO)
+            # An already separating particle retains its free speed.
+            self.assertPoint(velocity((.24, 0., 0.), (.3, 0., 0.), ZERO), (.06 / dt, 0., 0.))
+            # A translating obstacle transfers only its own normal travel.
+            self.assertPoint(velocity((.24, 0., 0.), (.24, 0., 0.), (.015, 0., 0.)),
+                             (.015 / dt, 0., 0.))
+            self.assertPoint(velocity((.24, 0., 0.), (.24, 0., 0.), (-.04, 0., 0.)), ZERO)
+
+    def test_overlaps_rest_near_zero_and_exits(self):
+        for sweep, expanded in self.shapes:
+            resting = (.25, 0., 0.)
+            self.assertPoint(sweep(resting, resting, ZERO, ZERO, expanded), resting)
+            self.assertPoint(sweep(resting, (.25 - 1e-10, 0., 0.), ZERO, ZERO, expanded), resting)
+            self.assertPoint(sweep((.24, 0., 0.), (.24, 0., 0.), ZERO, ZERO, expanded), resting)
+            self.assertPoint(sweep((.24, 0., 0.), (.4, 0., 0.), ZERO, ZERO, expanded), (.4, 0., 0.))
+        self.assertPoint(sweep_sphere(ZERO, ZERO, ZERO, ZERO, self.radius), (.25, 0., 0.))
+        self.assertPoint(sweep_box(ZERO, ZERO, ZERO, ZERO, self.half), (0., 0., self.half[2]))
 
 
 class Neighborhood(unittest.TestCase):
@@ -302,7 +383,9 @@ def main():
     if not result.wasSuccessful():
         return 1
     if args.report:
-        report = {"scope":"A: standalone CPU double reference", "python":platform.python_version(),
+        from tools.native_metal.provenance import ROOT, source_receipt
+        sources = [*(ROOT / "reference").glob("*.py"), fixtures.FIXTURE, ROOT / "tools/native_metal/provenance.py"]
+        report = {**source_receipt(sources), "scope":"A: standalone CPU double reference", "python":platform.python_version(),
                   "machine":platform.machine(), "system":platform.system(),
                   "test_cases":result.testsRun, "results":RESULTS}
         args.report.write_text(json.dumps(report, indent=2, sort_keys=True, allow_nan=False)+"\n", encoding="utf-8")

@@ -8,19 +8,82 @@ RWStructuredBuffer<float4> _Output;
 RWStructuredBuffer<uint> _Events;
 int _Count, _Shape, _GateEnabled;
 float _H, _Dt, _Gravity, _Radius, _GateBottom, _GateX, _GateHalf, _ObstacleRadius;
-float3 _Min, _Max, _Obstacle, _HalfBox;
+float3 _Min, _Max, _Obstacle, _HalfBox, _ObstacleTravel;
 
-float3 projectBox(float3 p, float3 center, float3 halfSize)
+float3 sphereNormal(float3 start, float3 travel)
 {
-    float3 d = p - center;
-    float3 remaining = halfSize - abs(d);
-    if (any(remaining <= 0)) return p;
-    if (remaining.x <= remaining.y && remaining.x <= remaining.z)
-        p.x = center.x + (d.x >= 0 ? halfSize.x : -halfSize.x);
-    else if (remaining.y <= remaining.z)
-        p.y = center.y + (d.y >= 0 ? halfSize.y : -halfSize.y);
+    float start2 = dot(start, start);
+    if (start2 > 1e-18) return start * rsqrt(start2);
+    float speed2 = dot(travel, travel);
+    if (speed2 > 1e-18) return travel * rsqrt(speed2);
+    return float3(1, 0, 0);
+}
+
+int nearestBoxFace(float3 margin)
+{
+    if (margin.x <= margin.y && margin.x <= margin.z) return 0;
+    return margin.y <= margin.z ? 1 : 2;
+}
+
+// Solve in the obstacle's translating frame. Preserve tangential displacement and
+// discard only the part of the endpoint behind the entry contact's support plane.
+float3 sweepSphere(float3 p, float3 start, float3 end, float radius)
+{
+    if (any(min(start, end) >= radius) || any(max(start, end) <= -radius)) return p;
+    float3 travel = end - start;
+    float speed2 = dot(travel, travel);
+    float start2 = dot(start, start);
+    float3 normal;
+    if (start2 <= radius * radius)
+    {
+        normal = sphereNormal(start, travel);
+    }
     else
-        p.z = center.z + (d.z >= 0 ? halfSize.z : -halfSize.z);
+    {
+        if (speed2 <= 1e-18) return p;
+        float3 direction = travel * rsqrt(speed2);
+        float along = -dot(start, direction);
+        if (along <= 0) return p;
+        float3 closest = start + along * direction;
+        float chord2 = radius * radius - dot(closest, closest);
+        if (chord2 <= 0) return p;
+        float halfChord = sqrt(chord2);
+        if (along - halfChord > sqrt(speed2)) return p;
+        normal = normalize(closest - halfChord * direction);
+    }
+    return p + max(0.0, radius - dot(end, normal)) * normal;
+}
+
+float3 sweepBox(float3 p, float3 start, float3 end, float3 halfSize)
+{
+    if (any(min(start, end) >= halfSize) || any(max(start, end) <= -halfSize)) return p;
+    float3 margin = halfSize - abs(start);
+    int face;
+    float side;
+    if (all(margin > 0))
+    {
+        face = nearestBoxFace(margin);
+        side = start[face] >= 0 ? 1 : -1;
+    }
+    else
+    {
+        // Intersect the three open slab intervals along the full segment.
+        float enter = -1, leave = 1;
+        face = 0;
+        side = 1;
+        [unroll] for (int axis = 0; axis < 3; axis++)
+        {
+            float delta = end[axis] - start[axis];
+            if (delta == 0) continue; // Outside or grazing parallel slabs failed the bounds check.
+            float nearSide = delta > 0 ? -1 : 1;
+            float t0 = (nearSide * halfSize[axis] - start[axis]) / delta;
+            float t1 = (-nearSide * halfSize[axis] - start[axis]) / delta;
+            if (t0 > enter) { enter = t0; face = axis; side = nearSide; }
+            leave = min(leave, t1);
+        }
+        if (enter < 0 || enter >= leave) return p;
+    }
+    if (side * end[face] < halfSize[face]) p[face] = _Obstacle[face] + side * halfSize[face];
     return p;
 }
 
@@ -49,26 +112,17 @@ float3 sweepGate(float3 previous, float3 candidate)
     return candidate;
 }
 
-float3 project(float3 previous, float3 p)
+float3 project(float3 previous, float3 p, float3 obstacleTravel)
 {
     if (!all((asuint(p) & 0x7f800000u) != 0x7f800000u))
     {
         InterlockedAdd(_Events[1], 1u);
-        p = 0.5 * (_Min + _Max);
+        previous = p = 0.5 * (_Min + _Max);
     }
-    p = clamp(p, _Min + _Radius, _Max - _Radius);
-    if (_Shape == 0)
-    {
-        float3 d = p - _Obstacle;
-        float d2 = dot(d,d), limit = _ObstacleRadius + _Radius;
-        if (d2 < limit * limit)
-        {
-            float3 dir = float3(1,0,0);
-            if (d2 > 1e-18) dir = d * rsqrt(d2);
-            p = _Obstacle + dir * limit;
-        }
-    }
-    else p = projectBox(p, _Obstacle, _HalfBox + _Radius);
+    float3 start = previous - (_Obstacle - obstacleTravel);
+    float3 end = p - _Obstacle;
+    if (_Shape == 0) p = sweepSphere(p, start, end, _ObstacleRadius + _Radius);
+    else p = sweepBox(p, start, end, _HalfBox + _Radius);
     if (_GateEnabled != 0)
     {
         // Infinite slab in z, extending above the tank; the only reachable faces are ±x and bottom.
@@ -90,7 +144,7 @@ void Predict(uint id : SV_DispatchThreadID)
 {
     if (id >= (uint)_Count) return;
     float3 v = _Other[id].xyz + float3(0, _Gravity * _Dt, 0);
-    _Output[id] = float4(project(_Source[id].xyz, _Source[id].xyz + _Dt * v), 1);
+    _Output[id] = float4(project(_Source[id].xyz, _Source[id].xyz + _Dt * v, _ObstacleTravel), 1);
 }
 
 [numthreads(128,1,1)]
@@ -105,12 +159,46 @@ void ApplyCorrection(uint id : SV_DispatchThreadID)
         InterlockedAdd(_Events[3], 1u);
         correction *= maxCorrection * rsqrt(squared);
     }
-    _Output[id] = float4(project(_Source[id].xyz, _Source[id].xyz + correction), 1);
+    _Output[id] = float4(project(_Source[id].xyz, _Source[id].xyz + correction, float3(0,0,0)), 1);
+}
+
+// Initial overlap repair can move a resting particle a full obstacle radius in
+// one substep. Only the part of its repair actually applied along the outward
+// normal is excluded from velocity; obstacle motion still transfers momentum.
+float3 removeOverlapRecovery(float3 oldPosition, float3 freeDisplacement, float3 displacement)
+{
+    float3 start = oldPosition - (_Obstacle - _ObstacleTravel);
+    float depth;
+    float3 normal;
+    float3 relativeTravel = freeDisplacement - _ObstacleTravel;
+    if (_Shape == 0)
+    {
+        float radius = _ObstacleRadius + _Radius;
+        float d2 = dot(start, start);
+        if (d2 >= radius * radius) return displacement;
+        depth = radius - sqrt(d2);
+        normal = sphereNormal(start, relativeTravel);
+    }
+    else
+    {
+        float3 margin = _HalfBox + _Radius - abs(start);
+        if (any(margin <= 0)) return displacement;
+        int face = nearestBoxFace(margin);
+        depth = margin[face];
+        normal = float3(0, 0, 0);
+        normal[face] = start[face] >= 0 ? 1 : -1;
+    }
+    float residual = max(0.0, depth - dot(relativeTravel, normal));
+    float recovery = min(depth, min(residual, max(0.0, dot(displacement, normal))));
+    return displacement - recovery * normal;
 }
 
 [numthreads(128,1,1)]
 void CommitVelocity(uint id : SV_DispatchThreadID)
 {
     if (id >= (uint)_Count) return;
-    _Output[id] = float4((_Other[id].xyz - _Source[id].xyz) / _Dt, 0);
+    float3 oldPosition = _Source[id].xyz;
+    float3 freeDisplacement = (_Output[id].xyz + float3(0, _Gravity * _Dt, 0)) * _Dt;
+    float3 displacement = _Other[id].xyz - oldPosition;
+    _Output[id] = float4(removeOverlapRecovery(oldPosition, freeDisplacement, displacement) / _Dt, 0);
 }

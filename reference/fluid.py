@@ -130,6 +130,89 @@ def box(p, center, extents):
 
 
 
+def sweep_sphere(start, end, old_center, new_center, expanded_radius):
+    """Double oracle: locate first entry by bisection up to the closest point.
+
+    Relative endpoints use the two centers of a translating sphere. A contact
+    constrains the endpoint to the exterior half-space of its tangent plane.
+    """
+    a, b = sub(start, old_center), sub(end, new_center)
+    delta = sub(b, a)
+    if norm(a) <= expanded_radius:
+        contact = a if norm(a) > 0 else delta
+        outward = scale(contact, 1 / norm(contact)) if norm(contact) > 0 else (1., 0., 0.)
+    else:
+        distance2 = dot(delta, delta)
+        if distance2 == 0:
+            return end
+        closest = max(0., min(1., -dot(a, delta) / distance2))
+        if norm(add(a, scale(delta, closest))) >= expanded_radius:
+            return end
+        lo, hi = 0., closest
+        for _ in range(60):
+            mid = (lo + hi) * .5
+            if norm(add(a, scale(delta, mid))) > expanded_radius:
+                lo = mid
+            else:
+                hi = mid
+        contact = add(a, scale(delta, hi))
+        outward = scale(contact, 1 / norm(contact))
+    depth = max(0., expanded_radius - dot(b, outward))
+    return add(end, scale(outward, depth))
+
+
+def sweep_box(start, end, old_center, new_center, expanded_half_extents):
+    """Double oracle: test each entering face against its bounded rectangle."""
+    a, b = sub(start, old_center), sub(end, new_center)
+    delta = sub(b, a)
+    extents = expanded_half_extents
+    if all(abs(x) < h for x, h in zip(a, extents)):
+        axis = min(range(3), key=lambda i: extents[i] - abs(a[i]))
+        sign = 1 if a[axis] >= 0 else -1
+    else:
+        faces = []
+        for i in range(3):
+            if delta[i] == 0:
+                continue
+            side = -1 if delta[i] > 0 else 1
+            t = (side * extents[i] - a[i]) / delta[i]
+            if not 0 <= t < 1:
+                continue
+            point = add(a, scale(delta, t))
+            # On a shared edge, entering requires inward travel on each boundary.
+            if all(abs(point[j]) < extents[j] or
+                   (abs(point[j]) == extents[j] and point[j] * delta[j] < 0)
+                   for j in range(3) if j != i):
+                faces.append((t, i, side))
+        if not faces:
+            return end
+        _, axis, sign = min(faces)
+    result = list(end)
+    if sign * b[axis] < extents[axis]:
+        result[axis] = new_center[axis] + sign * extents[axis]
+    return tuple(result)
+
+
+def contact_velocity(start, free_end, corrected_end, old_center, new_center, expanded, sweep, dt):
+    """Recover velocity from distance moved, excluding passive overlap recovery.
+
+    Measure initial penetration and prediction repair with two independent
+    position queries. Jacobi iteration may have moved the final endpoint again.
+    """
+    displacement = sub(corrected_end, start)
+    old_surface = sweep(start, start, old_center, old_center, expanded)
+    depth = norm(sub(old_surface, start))
+    if depth > 0:
+        predicted = sweep(start, free_end, old_center, new_center, expanded)
+        repair = sub(predicted, free_end)
+        length = norm(repair)
+        if length > 0:
+            normal = scale(repair, 1 / length)
+            applied = min(depth, length, max(0., dot(normal, displacement)))
+            displacement = sub(displacement, scale(normal, applied))
+    return scale(displacement, 1 / dt)
+
+
 def gate_sweep(start, end, gate_bottom, particle_radius):
     """Clip a center segment against an x slab extending above the gate underside.
 

@@ -1,0 +1,16 @@
+{
+  "source_commit": "c9dfe5dc9b5ef2432a7d9be5b0449bc9080cbeab",
+  "command": "python3 tools/check_source.py",
+  "observations": {
+    "empty_fingerprints": {
+      "exit": 0,
+      "stdout": "Passed: 52 unique tracked Unity GUIDs, asset coverage, probe layout and available dependency contracts\nPassed committed source fingerprints for current numerical and offline compilation reports",
+      "stderr": ""
+    },
+    "missing_required_report": {
+      "exit": 0,
+      "stdout": "Passed: 52 unique tracked Unity GUIDs, asset coverage, probe layout and available dependency contracts\nPassed committed source fingerprints for current numerical and offline compilation reports",
+      "stderr": ""
+    }
+  }
+}

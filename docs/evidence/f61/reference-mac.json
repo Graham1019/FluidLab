@@ -1,0 +1,138 @@
+{
+  "generated_utc": "2026-12-03T06:29:52.135974+00:00",
+  "machine": "arm64",
+  "python": "3.9.6",
+  "results": {
+    "bounded_run": {
+      "final_y_range_m": [
+        0.027,
+        0.027
+      ],
+      "iterations": 3,
+      "max_speed_ms": 4.590807575369546,
+      "particle_substeps_at_floor": 27341,
+      "particles": 64,
+      "substeps_per_tick": 2,
+      "terminal_all_positive_compression": {
+        "mean": 2.8934974867882157e-05,
+        "median": 0.0,
+        "n": 64,
+        "p95_nearest_rank": 0.0003078851840381258
+      },
+      "ticks": 240
+    },
+    "calibration": {
+      "epsilon_inv_m2": 6.944444444444445,
+      "h_m": 0.12,
+      "isolated_density_kg_m3": 193.93939393939394,
+      "k_m2": 1.44e-06,
+      "mass_kg": 0.21390900378769936,
+      "spacing_m": 0.06
+    },
+    "compression": {
+      "boundary_before": {
+        "mean": 0.09223766053581937,
+        "median": 0.16531236420168782,
+        "n": 98,
+        "p95_nearest_rank": 0.17155809006941802
+      },
+      "inner_after": {
+        "mean": 0.032330531737218636,
+        "median": 0.0,
+        "n": 27,
+        "p95_nearest_rank": 0.1091155446131129
+      },
+      "inner_before": {
+        "mean": 0.5259669309390198,
+        "median": 0.5259669309390198,
+        "n": 27,
+        "p95_nearest_rank": 0.5291340554183817
+      },
+      "iterations": 1,
+      "lattice_spacing_m": 0.052,
+      "particles": 125,
+      "wrong_sign_inner_mean": 3.4497563820462203
+    },
+    "gate_sweep": {
+      "aperture_end_x_m": 0.3,
+      "closed_forward_x_m": -0.182,
+      "closed_reverse_x_m": -0.057999999999999996,
+      "endpoint_only_mutant_x_m": 0.21,
+      "expanded_left_m": -0.182,
+      "expanded_right_m": -0.057999999999999996,
+      "near_center_x_m": -0.182,
+      "underside_y_m": 0.473
+    },
+    "grid": {
+      "cells": 512,
+      "central_only_mutant_missing": [
+        4
+      ],
+      "empty_cells": 507,
+      "ids": 257,
+      "largest_bucket": 252,
+      "offset_count": 513,
+      "terminal": 257
+    },
+    "iteration": {
+      "particles_changing_cell": 96,
+      "stale_grid_incorrect_neighbor_sets": 11
+    },
+    "obstacle_sweep": {
+      "corrected_forward_x_m": -0.25,
+      "corrected_reverse_x_m": 0.25,
+      "crossing_end_x_m": 0.625,
+      "expanded_x_radius_m": 0.25
+    },
+    "one_particle": {
+      "dt_s": 0.008333333333333333,
+      "substeps": 40,
+      "vy_ms": -3.2699999999998397,
+      "y_m": 1.0413750000000275
+    },
+    "pbf_fixture": {
+      "count": 7,
+      "pressure_delta_difference_max_m": 5.835083390241435e-05
+    },
+    "surface_axis": {
+      "baffle_eye_z_m": [
+        1.5,
+        3.0,
+        5.0
+      ],
+      "occlusion_disabled_middle_m": 2.0,
+      "overlapped_front_m": 2.0,
+      "overlapped_thickness_m": 4.0,
+      "transmission_sigma_0_7": [
+        1.0,
+        0.4965853037914095,
+        0.2465969639416065
+      ],
+      "visible_chords_m": [
+        0.0,
+        1.0,
+        2.0
+      ]
+    },
+    "symmetric_pair": {
+      "dx_m": 0.15628798044064798,
+      "lambda_m2": 0.021153822352611144,
+      "missing_gradient_lambda_m2": 0.03517328051189936,
+      "rho_kg_m3": 275.75757575757575
+    }
+  },
+  "scope": "A: standalone CPU double reference",
+  "source_commit": "6591d6b56700f241b09093d46d2c5edc865ca88c",
+  "source_sha256": {
+    "reference/__init__.py": "f53cf2c14563203c27f47f41845267329817a8f6d086ee2d4d0614bf1302da4a",
+    "reference/check.py": "62610af09a58f5fd26698804d0706cd30558f63b58ed22a779e7caeb73f08479",
+    "reference/fixtures.py": "bd4a39a6d3843795b5f6975c45ae01309c984d7b6426415896ca0bcd833b26f9",
+    "reference/fixtures/pbf.json": "6816c8497189fbb8b5ac3435dff39a755e034d1e1413437a15ce848cf501a29c",
+    "reference/fluid.py": "b611b4cb5ab75306e752799a89a02683007b7621534ae47d8c331f7234a0aba2",
+    "reference/grid.py": "07832dbd71ff393fd0944159a00659601d73a7eb311e09df1357537ea354baae",
+    "reference/optics.py": "571a4b54cf297e7fd06b82599c6b63a002d9b53489b0f4551d9446871df08469",
+    "tools/native_metal/provenance.py": "d875136bca4ac73fd0371e8af1db26dc87dd6242e3997ae6c261dc9a8f37d7ba"
+  },
+  "system": "Darwin",
+  "test_cases": 21
+}

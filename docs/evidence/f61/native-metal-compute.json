@@ -1,0 +1,119 @@
+{
+  "scope": "Native Metal compute fixture; independent of Unity, Render Graph and Player.",
+  "os": "macOS-26.7.3-arm64-arm-64bit",
+  "device": {
+    "api": "Metal",
+    "dispatches": 26,
+    "device": "Apple M5 Pro",
+    "unified_memory": true,
+    "command_buffer": "completed",
+    "registry_id": 4294968609,
+    "process_exit": 0,
+    "host_sha256": "6d9891c394cabcb7100bd4786ac0f3e325ea30c10fe16682319959e0b17bbc2a",
+    "msl_sha256": {
+      "TransformIds": "55ba5caaf76f5bd509d6090621d6e967c86af734ec54e8864a2cda801738ffaf",
+      "Clear": "4d7e1f50c5ccc27a1d06a84e6b3dc728f24c5e67552f3f266b6c179031ac37fc",
+      "Count": "cb3ad1bda833db81d3629f8df43d16e718fd25a29e9d45ce6a1bdf08c61659b3",
+      "ScanBlock": "1df4cd65ab1038584e35262a6e180238cdedd183d7d8310c977f3d41779fdc82",
+      "AddBases": "7d7ac376b04d6e4590da8fe2a0acd53512a5fff3e5699b10d1b87a5e9db09cfe",
+      "CloseOffsets": "45700bc78310270c5d607822e0ca712d1b30444c96f405157cbed29333ca451a",
+      "Scatter": "c5bf508d9f2c7c8c1c98bdd6b75136b3261656cf885c6a1120f7337fe3fdee4f",
+      "NeighborMatrix": "e9af9d9c51c5eb336aa5a22a1769f287d0b6f235a600521960c406321b4ca937",
+      "DensityLambda": "bfe9c86168d6e5af494832b98354b9148a578a819440c8ec35c430a68a6874ef",
+      "ComputeDelta": "ac84c56629bda516d6f3ded119f0b060f22131d44208c5762b65c0f4e85c527c",
+      "Predict": "67ac9f4525a5fa72bb316431b3f977fd95489654bf56e69416b7afadff14c9fe"
+    }
+  },
+  "glslang": "Glslang Version: 11:16.6.0",
+  "results": {
+    "probe": {
+      "first": [
+        7,
+        0,
+        155,
+        43981
+      ],
+      "last": [
+        205,
+        66,
+        155,
+        43981
+      ],
+      "tail_guard": [
+        67,
+        0,
+        100,
+        43981
+      ],
+      "active": 67,
+      "stride": 16,
+      "group_width": 64
+    },
+    "grid": {
+      "cells": 17085,
+      "particles": 131,
+      "scan_levels": 3,
+      "offset_last": 131,
+      "max_bucket": 73,
+      "matrix_entries": 17161,
+      "directed_neighbors": 5540
+    },
+    "motion": {
+      "gravity": [
+        0.0,
+        0.9993187785148621,
+        0.0
+      ],
+      "sphere": [
+        0.7070000171661377,
+        0.5,
+        0.5
+      ],
+      "box": [
+        0.5,
+        0.5,
+        0.6970000267028809
+      ],
+      "fast_gate_closed_x": -0.18199999630451202,
+      "fast_gate_raised_x": 0.03333333879709244
+    },
+    "pbf": {
+      "particles": 7,
+      "first_rho": 474.46534037590027,
+      "first_lambda": 0.0010802628239616752,
+      "first_delta": {
+        "on": [
+          0.06490805745124817,
+          0.012159024365246296,
+          -0.008373578079044819
+        ],
+        "off": [
+          0.06496641039848328,
+          0.012159334495663643,
+          -0.008373773656785488
+        ]
+      },
+      "max_abs_error": {
+        "rho": 0.00010650264584910474,
+        "lambda_m2": 2.5461031123719113e-08,
+        "delta_metres": {
+          "on": 2.7868284416254774e-08,
+          "off": 2.5578811291282477e-08
+        }
+      }
+    }
+  },
+  "source_commit": "6591d6b56700f241b09093d46d2c5edc865ca88c",
+  "source_sha256": {
+    "Assets/Resources/FluidLab/Simulation/Constraints.compute": "a5284b3e02da57478ff0bf942e10d85ee972c7ab6e932edf0199a7f59c2b0fb6",
+    "Assets/Resources/FluidLab/Simulation/Coordinates.hlsl": "8a9f7dcd8948482e27e9ac34c7ce9b248e75b89cb26630064337468c4c3fe573",
+    "Assets/Resources/FluidLab/Simulation/Grid.compute": "e9c092fcebe723c5f809a016de44024d1c16b255cd3347c7efe29e6b7d4c0328",
+    "Assets/Resources/FluidLab/Simulation/Motion.compute": "2a7378607e1839fcc1620136550fd1a2a5c87adbcea266154a0bff49fd41bf20",
+    "Assets/Resources/FluidLab/Simulation/Probe.compute": "22f29258ffd175d6d07f64480a0fb27aaa586232356cef363e2690c8a85de898",
+    "Assets/Resources/FluidLab/Simulation/ReferenceFixture.json": "6816c8497189fbb8b5ac3435dff39a755e034d1e1413437a15ce848cf501a29c",
+    "tools/native_metal/check.py": "0f6e51e88d0519bdfa2b61ae5b901afdd34b8ae8f7f6abccd16ecd806dc64736",
+    "tools/native_metal/dispatch.m": "ad076943ab2f9ae24e92af226ac8e4c8369ee218ac6190a94c53e48577a86916",
+    "tools/native_metal/provenance.py": "d875136bca4ac73fd0371e8af1db26dc87dd6242e3997ae6c261dc9a8f37d7ba"
+  },
+  "generated_utc": "2026-12-03T06:29:56.404609+00:00"
+}

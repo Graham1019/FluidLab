@@ -181,6 +181,15 @@ class PlayerIdentityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Screenshots differ"):
             run.check_evidence(self.out, "editor-images", request)
 
+    def test_real_window_resize_requires_water_and_both_sizes(self):
+        request = self.create_bench_evidence()
+        state = {"view":"Water", "tick":1, "beforeWidth":1280, "beforeHeight":720,
+                 "afterWidth":961, "afterHeight":573}
+        for problem in ({"view":"Particles"}, {"afterWidth":1280}, {"tick":-1}):
+            with self.subTest(problem=problem), self.assertRaisesRegex(ValueError,"paused Water"):
+                package.write_json(self.out/"resize-water.json", dict(state, **problem))
+                run.check_evidence(self.out,"validate",request)
+
     def test_benchmark_reducer_rejects_replaced_raw_data_or_payload(self):
         request = self.create_bench_evidence()
         hashes = run.check_evidence(self.out, "bench", request)

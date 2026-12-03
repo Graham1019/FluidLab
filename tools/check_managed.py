@@ -10,7 +10,7 @@ import plistlib
 import subprocess
 import tempfile
 
-from native_metal.provenance import source_receipt
+from native_metal.provenance import check_unchanged, source_receipt
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "Assets"
@@ -124,6 +124,7 @@ def main():
     inputs = sorted({file for unit in units.values() for file in [unit["path"], *unit["sources"]]})
     inputs += [Path(__file__).resolve(), ROOT/"tools/native_metal/provenance.py",
                ROOT/"Packages/manifest.json", ROOT/"ProjectSettings/ProjectVersion.txt"]
+    receipt = source_receipt(inputs) if args.report else {}
     report = {"scope": "Offline Roslyn type check, editor reference modules and bundled URP template assemblies",
               "editor": editor, "urp": package["version"], "template": templates[0].parent.name,
               "compiler": subprocess.check_output([*environment["compiler"], "-version"], text=True).strip(),
@@ -136,7 +137,8 @@ def main():
             report["scopes"][mode] = records
             print(mode, ", ".join(f"{r['assembly']} ({r['files']})" for r in records), flush=True)
     if args.report:
-        report.update(source_receipt(inputs))
+        check_unchanged(receipt)
+        report.update(receipt)
         args.report.write_text(json.dumps(report, indent=2) + "\n")
 
 

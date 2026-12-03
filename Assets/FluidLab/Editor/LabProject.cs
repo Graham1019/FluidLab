@@ -8,7 +8,6 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
-using UnityEngine.SceneManagement;
 
 namespace FluidLab.Editor
 {
@@ -130,6 +129,22 @@ namespace FluidLab.Editor
                 PlayerSettings.colorSpace = ColorSpace.Linear;
                 PlayerSettings.enableFrameTimingStats = true;
             }
+            else if (newRenderer)
+            {
+                var config = new SerializedObject(pipeline);
+                var list = config.FindProperty("m_RendererDataList");
+                int index = config.FindProperty("m_DefaultRendererIndex").intValue;
+                if (index >= 0 && index < list.arraySize)
+                {
+                    var slot = list.GetArrayElementAtIndex(index);
+                    if (!slot.objectReferenceValue)
+                    {
+                        slot.objectReferenceValue = renderer;
+                        config.ApplyModifiedPropertiesWithoutUndo();
+                        SaveChanges(pipeline);
+                    }
+                }
+            }
             if (force || createScene) WriteScene(createScene);
             if (force) EditorBuildSettings.scenes = new[]{new EditorBuildSettingsScene(ScenePath,true)};
             else if (createScene && !EditorBuildSettings.scenes.Any(s => s.path == ScenePath))
@@ -179,18 +194,23 @@ namespace FluidLab.Editor
                 light.transform.rotation = Quaternion.Euler(50,-30,0);
             }
             if (!EditorSceneManager.SaveScene(scene,ScenePath)) throw new IOException("Could not save " + ScenePath);
-
         }
 
         public static void CheckSetup()
         {
             var rp = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PipelinePath);
             var data = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(RendererPath);
-            if (!rp || !data || GraphicsSettings.defaultRenderPipeline != rp || rp.msaaSampleCount != 1 ||
+            if (!rp || !data || GraphicsSettings.defaultRenderPipeline != rp ||
+                (QualitySettings.renderPipeline && QualitySettings.renderPipeline != rp) || rp.msaaSampleCount != 1 ||
                 rp.renderScale != 1 || !rp.supportsHDR || !rp.supportsCameraDepthTexture ||
                 data.renderingMode != RenderingMode.Forward || PlayerSettings.colorSpace != ColorSpace.Linear ||
                 data.rendererFeatures.Count(f => f is FluidSurfaceFeature && f.isActive) != 1)
                 throw new InvalidOperationException("Incomplete FluidLab pipeline or renderer feature");
+            var config = new SerializedObject(rp);
+            var list = config.FindProperty("m_RendererDataList");
+            int index = config.FindProperty("m_DefaultRendererIndex").intValue;
+            if (index < 0 || index >= list.arraySize || list.GetArrayElementAtIndex(index).objectReferenceValue != data)
+                throw new InvalidOperationException("Default URP renderer differs from the FluidLab renderer");
             if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) || !EditorBuildSettings.scenes.Any(s=>s.enabled && s.path==ScenePath))
                 throw new InvalidOperationException("Lab scene missing from enabled build scenes");
             foreach (LabPreset kind in Enum.GetValues(typeof(LabPreset))) LabPresetCard.Load(kind);

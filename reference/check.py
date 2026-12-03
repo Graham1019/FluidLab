@@ -378,14 +378,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, help="write numerical evidence after all assertions pass")
     args = parser.parse_args()
+    if args.report:
+        from tools.native_metal.provenance import ROOT, check_unchanged, source_receipt
+        sources = [*(ROOT / "reference").glob("*.py"), fixtures.FIXTURE, ROOT / "tools/native_metal/provenance.py"]
+        receipt = source_receipt(sources)
     suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     if not result.wasSuccessful():
         return 1
     if args.report:
-        from tools.native_metal.provenance import ROOT, source_receipt
-        sources = [*(ROOT / "reference").glob("*.py"), fixtures.FIXTURE, ROOT / "tools/native_metal/provenance.py"]
-        report = {**source_receipt(sources), "scope":"A: standalone CPU double reference", "python":platform.python_version(),
+        check_unchanged(receipt)
+        report = {**receipt, "scope":"A: standalone CPU double reference", "python":platform.python_version(),
                   "machine":platform.machine(), "system":platform.system(),
                   "test_cases":result.testsRun, "results":RESULTS}
         args.report.write_text(json.dumps(report, indent=2, sort_keys=True, allow_nan=False)+"\n", encoding="utf-8")

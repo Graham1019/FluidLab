@@ -18,69 +18,135 @@ namespace FluidLab.Editor
         public const string PipelinePath = "Assets/FluidLab/Settings/PC_RPAsset.asset";
         public const string RendererPath = "Assets/FluidLab/Settings/PC_Renderer.asset";
 
-        [MenuItem("FluidLab/Initialize lab")]
+        const string Presets = "Assets/Resources/FluidLab/Presets";
+
+        [MenuItem("FluidLab/Initialize missing lab assets")]
         public static void Initialize()
         {
-            if (!Application.isBatchMode && SceneManager.GetActiveScene().isDirty &&
+            // An imported checkout only needs validation. Never open or save its scene here.
+            if (File.Exists(ScenePath) && File.Exists(RendererPath) && File.Exists(PipelinePath) &&
+                Enum.GetNames(typeof(LabPreset)).All(name => File.Exists(Presets + "/" + name + ".asset")) &&
+                AssetDatabase.LoadAssetAtPath<UniversalRendererData>(RendererPath) is UniversalRendererData renderer &&
+                renderer.rendererFeatures.Any(f => f is FluidSurfaceFeature))
+            {
+                CheckSetup();
+                return;
+            }
+            Configure(false);
+        }
+
+        [MenuItem("FluidLab/Force rebuild lab defaults...")]
+        public static void ForceRebuild()
+        {
+            if (!Application.isBatchMode && !EditorUtility.DisplayDialog("Rebuild FluidLab defaults?",
+                "This writes the lab scene, presets, renderer, pipeline and project settings.", "Rebuild", "Cancel")) return;
+            Configure(true);
+        }
+
+        static T Existing<T>(string path) where T : UnityEngine.Object
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (!asset && File.Exists(path))
+                throw new InvalidDataException("Existing asset could not be loaded: " + path);
+            return asset;
+        }
+
+        static void Configure(bool force)
+        {
+            bool createScene = !File.Exists(ScenePath);
+            if ((force || createScene) && !Application.isBatchMode &&
                 !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             Directory.CreateDirectory("Assets/FluidLab/Settings");
             Directory.CreateDirectory("Assets/FluidLab/Scenes");
-            AssetDatabase.Refresh();
-            const string presetDir = "Assets/Resources/FluidLab/Presets";
-            Directory.CreateDirectory(presetDir);
+            Directory.CreateDirectory(Presets);
             AssetDatabase.Refresh();
             foreach (LabPreset kind in Enum.GetValues(typeof(LabPreset)))
             {
-                string path = presetDir+"/"+kind+".asset";
-                if (AssetDatabase.LoadAssetAtPath<LabPresetCard>(path)) continue;
-                var card = ScriptableObject.CreateInstance<LabPresetCard>();
+                string path = Presets + "/" + kind + ".asset";
+                var card = Existing<LabPresetCard>(path);
+                if (card && !force) continue;
+                bool create = !card;
+                if (create) card = ScriptableObject.CreateInstance<LabPresetCard>();
                 card.experiment = kind;
                 card.initialView = kind == LabPreset.Inspect ? FluidView.Particles : FluidView.Water;
-                AssetDatabase.CreateAsset(card,path);
+                card.pitch = 19;
+                card.yaw = -10;
+                card.distance = 4.45f;
+                if (create) AssetDatabase.CreateAsset(card,path);
+                else SaveChanges(card);
             }
-            var renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(RendererPath);
-            if (!renderer)
+            var renderer = Existing<UniversalRendererData>(RendererPath);
+            bool newRenderer = !renderer;
+            if (newRenderer)
             {
                 renderer = ScriptableObject.CreateInstance<UniversalRendererData>();
                 AssetDatabase.CreateAsset(renderer,RendererPath);
             }
-            renderer.renderingMode = RenderingMode.Forward;
-            renderer.depthPrimingMode = DepthPrimingMode.Disabled;
-            renderer.copyDepthMode = CopyDepthMode.AfterOpaques;
-            renderer.intermediateTextureMode = IntermediateTextureMode.Always;
+            if (force || newRenderer)
+            {
+                renderer.renderingMode = RenderingMode.Forward;
+                renderer.depthPrimingMode = DepthPrimingMode.Disabled;
+                renderer.copyDepthMode = CopyDepthMode.AfterOpaques;
+                renderer.intermediateTextureMode = IntermediateTextureMode.Always;
+            }
             var feature = renderer.rendererFeatures.OfType<FluidSurfaceFeature>().SingleOrDefault();
-            if (!feature)
+            bool newFeature = !feature;
+            if (newFeature)
             {
                 feature = ScriptableObject.CreateInstance<FluidSurfaceFeature>();
                 feature.name = "Fluid surface";
                 AssetDatabase.AddObjectToAsset(feature,renderer);
                 renderer.rendererFeatures.Add(feature);
             }
-            feature.SetActive(true);
-            EditorUtility.SetDirty(renderer);
-            var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PipelinePath);
-            if (!pipeline)
+            if (force || newFeature)
+            {
+                feature.SetActive(true);
+                EditorUtility.SetDirty(feature);
+                SaveChanges(renderer);
+            }
+            var pipeline = Existing<UniversalRenderPipelineAsset>(PipelinePath);
+            bool newPipeline = !pipeline;
+            if (newPipeline)
             {
                 pipeline = UniversalRenderPipelineAsset.Create(renderer);
                 AssetDatabase.CreateAsset(pipeline,PipelinePath);
             }
-            var config = new SerializedObject(pipeline);
-            var renderers = config.FindProperty("m_RendererDataList");
-            renderers.arraySize = 1;
-            renderers.GetArrayElementAtIndex(0).objectReferenceValue = renderer;
-            config.FindProperty("m_DefaultRendererIndex").intValue = 0;
-            config.FindProperty("m_OpaqueDownsampling").intValue = 0;
-            config.ApplyModifiedPropertiesWithoutUndo();
-            pipeline.supportsHDR = true;
-            pipeline.supportsCameraDepthTexture = true;
-            pipeline.msaaSampleCount = 1;
-            pipeline.renderScale = 1;
-            GraphicsSettings.defaultRenderPipeline = QualitySettings.renderPipeline = pipeline;
-            PlayerSettings.colorSpace = ColorSpace.Linear;
-            PlayerSettings.enableFrameTimingStats = true;
-            EditorUtility.SetDirty(pipeline);
-            var scene = File.Exists(ScenePath) ? EditorSceneManager.OpenScene(ScenePath) :
-                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+            if (force || newPipeline)
+            {
+                var config = new SerializedObject(pipeline);
+                var renderers = config.FindProperty("m_RendererDataList");
+                renderers.arraySize = 1;
+                renderers.GetArrayElementAtIndex(0).objectReferenceValue = renderer;
+                config.FindProperty("m_DefaultRendererIndex").intValue = 0;
+                config.FindProperty("m_OpaqueDownsampling").intValue = 0;
+                config.ApplyModifiedPropertiesWithoutUndo();
+                pipeline.supportsHDR = true;
+                pipeline.supportsCameraDepthTexture = true;
+                pipeline.msaaSampleCount = 1;
+                pipeline.renderScale = 1;
+                SaveChanges(pipeline);
+                if (force || !GraphicsSettings.defaultRenderPipeline) GraphicsSettings.defaultRenderPipeline = pipeline;
+                if (force || !QualitySettings.renderPipeline) QualitySettings.renderPipeline = pipeline;
+                PlayerSettings.colorSpace = ColorSpace.Linear;
+                PlayerSettings.enableFrameTimingStats = true;
+            }
+            if (force || createScene) WriteScene(createScene);
+            if (force) EditorBuildSettings.scenes = new[]{new EditorBuildSettingsScene(ScenePath,true)};
+            else if (createScene && !EditorBuildSettings.scenes.Any(s => s.path == ScenePath))
+                EditorBuildSettings.scenes = EditorBuildSettings.scenes.Append(new EditorBuildSettingsScene(ScenePath,true)).ToArray();
+            CheckSetup();
+        }
+
+        static void SaveChanges(UnityEngine.Object asset)
+        {
+            EditorUtility.SetDirty(asset);
+            AssetDatabase.SaveAssetIfDirty(asset);
+        }
+
+        static void WriteScene(bool create)
+        {
+            var scene = create ? EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single) :
+                EditorSceneManager.OpenScene(ScenePath);
             var camera = Camera.main;
             if (camera == null)
             {
@@ -113,9 +179,7 @@ namespace FluidLab.Editor
                 light.transform.rotation = Quaternion.Euler(50,-30,0);
             }
             if (!EditorSceneManager.SaveScene(scene,ScenePath)) throw new IOException("Could not save " + ScenePath);
-            EditorBuildSettings.scenes = new[]{new EditorBuildSettingsScene(ScenePath,true)};
-            AssetDatabase.SaveAssets();
-            CheckSetup();
+
         }
 
         public static void CheckSetup()

@@ -50,3 +50,7 @@ The feature scope is frozen. Recovery begins with the owner signing into Hub and
 Post-F6 review hardened Player stripping references, verification provenance, interactive Editor lifetime, named-test accounting and recovery after a license failure leaves an unowned UnityLockfile. The launcher checks active open handles on macOS and leaves Unity's own admission mechanism in place. A fresh evidence directory prevents stale screenshots or results from being reused. The cumulative draft is https://github.com/Graham1019/FluidLab/pull/1.
 
 Verified checkpoint bf418fd CI on Ubuntu and Windows. Downloaded Windows AMD64/Python 3.12.10 report (15 passing cases) from run 46675551640. The lock recovery retry launched the real Editor and again exited 198 at license validation; no Unity import took place. Isolated launcher fixtures reject unrelated passing tests, accept the named EditMode and PlayMode rows, and confirm an unlimited interactive session timeout.
+
+## F6.1 review remediation · 2026-12-03
+
+Local, remote and Draft PR #1 started at c9dfe5dc9b5ef2432a7d9be5b0449bc9080cbeab. The independent review chat contained all six inline findings and the additional P3. The PR review and issue-comment APIs contained zero published comments. F6.1a splits read-only validation of complete assets from missing-asset initialization and explicit forced regeneration. An EditMode regression snapshots Assets, Packages and ProjectSettings across two calls. Its Unity execution depends on the Editor license.

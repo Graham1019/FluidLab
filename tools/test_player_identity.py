@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import struct
@@ -79,6 +80,12 @@ class PlayerIdentityTests(unittest.TestCase):
         self.write_build(sha="0"*40)
         with self.assertRaisesRegex(ValueError, "sha"):
             self.invoke("bench", lambda *a, **k: self.fail("stale binary launched"), ["--expected-sha", self.sha])
+
+    def test_validate_rejects_unexecuted_tiers_before_launch(self):
+        for count in (16384, 32768):
+            with self.subTest(count=count), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                self.invoke("validate", lambda *a, **k: self.fail("wrong tier was launched"), ["--count", str(count)])
+            self.assertFalse((self.out / "run-request.json").exists())
 
     def test_digest_target_and_configuration(self):
         for field, value in (("inputDigest", "0"*64), ("target", "StandaloneOSX"), ("configuration", "Development")):
@@ -183,12 +190,22 @@ class PlayerIdentityTests(unittest.TestCase):
 
     def test_real_window_resize_requires_water_and_both_sizes(self):
         request = self.create_bench_evidence()
+        package.write_json(self.out/"simulation.json", {"stabilityParticles":4096})
         state = {"view":"Water", "tick":1, "beforeWidth":1280, "beforeHeight":720,
                  "afterWidth":961, "afterHeight":573}
         for problem in ({"view":"Particles"}, {"afterWidth":1280}, {"tick":-1}):
             with self.subTest(problem=problem), self.assertRaisesRegex(ValueError,"paused Water"):
                 package.write_json(self.out/"resize-water.json", dict(state, **problem))
                 run.check_evidence(self.out,"validate",request)
+
+    def test_validation_receipt_requires_measured_4k(self):
+        request = self.create_bench_evidence()
+        for requested, observed in ((32768, 4096), (4096, 32768), (4096, None)):
+            with self.subTest(requested=requested, observed=observed):
+                request["particles"] = requested
+                package.write_json(self.out/"simulation.json", {"stabilityParticles":observed})
+                with self.assertRaisesRegex(ValueError, "4096"):
+                    run.check_evidence(self.out, "validate", request)
 
     def test_benchmark_reducer_rejects_replaced_raw_data_or_payload(self):
         request = self.create_bench_evidence()
@@ -251,6 +268,62 @@ class FrozenLauncherTests(unittest.TestCase):
             output = self.folder/job
             self.assertTrue(json.loads((output/"inputs-before.json").read_text())["status"])
             self.assertFalse((output/"process-result.json").exists())
+
+    def assert_frozen_refuses(self, job, *paths):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.job(job, lambda *a, **k: self.fail("mismatched bytes launched"))
+        snapshot = json.loads((self.folder/job/"inputs-before.json").read_text())
+        self.assertEqual(snapshot["status"], [])
+        self.assertTrue(set(paths) <= set(snapshot["mismatchedPaths"]))
+        self.assertFalse((self.folder/job/"run-request.json").exists())
+
+    def test_hidden_index_changes_refused_by_all_frozen_jobs(self):
+        for flag in ("--assume-unchanged", "--skip-worktree"):
+            subprocess.run(["git", "update-index", flag, "Assets/scene.unity"], cwd=self.project, check=True)
+            self.asset.write_text("hidden content")
+            for job in ("import", "edit-tests", "play-tests", "editor-images", "build"):
+                with self.subTest(flag=flag, job=job):
+                    self.assert_frozen_refuses(job, "Assets/scene.unity")
+                    (self.folder/job/"inputs-before.json").unlink()
+            self.asset.write_text("frozen")
+            subprocess.run(["git", "update-index", flag.replace("--","--no-",1), "Assets/scene.unity"],
+                           cwd=self.project, check=True)
+
+    def test_ignored_untracked_asset_checked_and_local_package_policy_excluded(self):
+        (self.project/"ProjectSettings").mkdir()
+        policy = self.project/"ProjectSettings/PackageManager.policy"
+        extra = self.project/"Assets/ignored.asset"
+        (self.project/".git/info/exclude").write_text("ProjectSettings/PackageManager.policy\nAssets/ignored.asset\n")
+        policy.write_text("local-editor-policy")
+        self.job("import", lambda *a, **k: 0, self.folder/"clean")
+        extra.write_text("uncommitted asset")
+        self.assert_frozen_refuses("build", "Assets/ignored.asset")
+
+    def test_raw_eol_change_rejected_on_a_pinned_lf_input(self):
+        self.asset.write_bytes(b"line\n")
+        (self.project/".gitattributes").write_bytes(b"*.unity text eol=lf\n")
+        subprocess.run(["git", "add", ".gitattributes", "Assets"], cwd=self.project, check=True)
+        subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@localhost",
+                        "-c", "commit.gpgsign=false", "commit", "-qm", "pinned LF"], cwd=self.project, check=True)
+        subprocess.run(["git", "update-index", "--assume-unchanged", "Assets/scene.unity"],
+                       cwd=self.project, check=True)
+        self.asset.write_bytes(b"line\r\n")
+        self.assertEqual(package.git("rev-parse", "HEAD:Assets/scene.unity"),
+                         package.git("hash-object", "--path=Assets/scene.unity", "Assets/scene.unity"))
+        self.assert_frozen_refuses("editor-images", "Assets/scene.unity")
+
+    @unittest.skipIf(os.name == "nt", "Windows does not preserve Git's executable bit")
+    def test_ignored_executable_bit_and_symlink_replacement(self):
+        subprocess.run(["git", "config", "core.fileMode", "false"], cwd=self.project, check=True)
+        self.asset.chmod(self.asset.stat().st_mode | 0o100)
+        self.assert_frozen_refuses("build", "Assets/scene.unity")
+        subprocess.run(["git", "update-index", "--assume-unchanged", "Assets/scene.unity"],
+                       cwd=self.project, check=True)
+        other = self.folder/"same-bytes"
+        other.write_text("frozen")
+        self.asset.unlink()
+        self.asset.symlink_to(other)
+        self.assert_frozen_refuses("import", "Assets/scene.unity")
 
     def test_import_and_failed_build_retain_input_drift_and_real_exit(self):
         for job, code in (("import", 0), ("build", 198)):

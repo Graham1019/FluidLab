@@ -6,6 +6,7 @@ from contextlib import contextmanager
 import os
 from pathlib import Path
 import signal
+import stat
 import struct
 import subprocess
 import sys
@@ -22,8 +23,10 @@ DEFAULT_EDITOR = Path("/Applications/Unity/Hub/Editor") / VERSION / "Unity.app/C
 TESTS = {
     "edit-tests": {"FluidLab.Tests.ProjectTests.PipelineAssetsAndShadersResolve",
                    "FluidLab.Tests.ProjectTests.InitializePreservesFrozenInputs",
+                   "FluidLab.Tests.ProjectTests.WaterNormalsStagesCompile",
                    "FluidLab.Tests.ProjectTests.SavedLabOwnsExactlyOneSimulationAndGameCamera"},
     "play-tests": {"FluidLab.Tests.ComputeTests.TypedBufferRoundTrip",
+                   "FluidLab.Tests.ComputeTests.SwitchingFloorSphereToBoxKeepsParticleClear",
                    "FluidLab.Tests.ComputeTests.NumericFixturesAndLongRun"},
 }
 LOCK = Path.home() / "Library/Caches/GrahamGraphicsLab/gpu-validation.lock"
@@ -75,20 +78,59 @@ VIEWS = ("Water", "Particles", "Density", "Speed", "Neighbors", "Grid", "Depth",
 
 def source_snapshot():
     head = package.resolve_commit("HEAD")
-    names = package.git("ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", *INPUTS)
-    entries = {}
-    for name in sorted(set(os.fsdecode(names).split("\0")) - {""}):
-        path = ROOT / name
-        if path.is_symlink():
-            entries[name] = ["link", os.readlink(path)]
-        elif path.is_file():
-            entries[name] = [path.stat().st_mode & 0o111, package.digest(path)]
+    tree = package.git("ls-tree", "-rz", head, "--", *INPUTS)
+    committed = {}
+    for record in tree.split(b"\0")[:-1]:
+        metadata, name = record.split(b"\t", 1)
+        mode, _, oid = metadata.split()
+        committed[os.fsdecode(name)] = (mode, oid)
+
+    # Walk the filesystem itself: index flags and ignore rules can hide real Unity inputs.
+    # All versioned project input types are pinned to LF or are binary. Compare raw blobs
+    # without Git clean filters, which can normalize a changed file back to the same blob.
+    actual, working = {}, {}
+    bad_links = set()
+    pending = [ROOT / folder for folder in INPUTS if os.path.lexists(ROOT / folder)]
+    git_hash = hashlib.sha1 if len(head) == 40 else hashlib.sha256
+    while pending:
+        path = pending.pop()
+        name = path.relative_to(ROOT).as_posix()
+        mode = path.lstat().st_mode
+        if stat.S_ISDIR(mode):
+            pending.extend(path.iterdir())
+            continue
+        if stat.S_ISLNK(mode):
+            dest = os.readlink(path)
+            data, git_mode = os.fsencode(dest), b"120000"
+            working[name] = ["link", dest]
+            try:
+                target = path.resolve(strict=True).relative_to(ROOT).as_posix()
+                if committed.get(target, (None, None))[0] not in (b"100644", b"100755"):
+                    bad_links.add(name)
+            except (OSError, RuntimeError, ValueError):
+                bad_links.add(name)
+        elif stat.S_ISREG(mode):
+            if name not in committed and (name == "ProjectSettings/PackageManager.policy" or path.name == ".DS_Store"):
+                continue
+            data = path.read_bytes()
+            git_mode = b"100755" if mode & stat.S_IXUSR else b"100644"
+            # Windows filesystems do not store the POSIX executable bit. The actual file
+            # must still be a regular file with the exact candidate bytes.
+            if os.name == "nt" and name in committed and committed[name][0] in (b"100644", b"100755"):
+                git_mode = committed[name][0]
+            working[name] = [mode & 0o111, hashlib.sha256(data).hexdigest()]
         else:
-            entries[name] = None
+            working[name] = ["unsupported", mode]
+            actual[name] = (b"unsupported", b"")
+            continue
+        oid = git_hash(f"blob {len(data)}\0".encode() + data).hexdigest().encode()
+        actual[name] = (git_mode, oid)
+    mismatches = {name for name in committed.keys() | actual.keys() if committed.get(name) != actual.get(name)}
     return {
         "sha": head,
-        "inputDigest": hashlib.sha256(package.git("ls-tree", "-rz", head, "--", *INPUTS)).hexdigest(),
-        "workingInputDigest": package.payload_digest(entries),
+        "inputDigest": hashlib.sha256(tree).hexdigest(),
+        "workingInputDigest": package.payload_digest(working),
+        "mismatchedPaths": sorted(mismatches | bad_links),
         "status": os.fsdecode(package.git("status", "--porcelain", "--untracked-files=all", "--", *INPUTS)).splitlines(),
     }
 
@@ -120,6 +162,9 @@ def check_evidence(output, job, request):
         captures = ["DamBreak-Water", "Stir-Water", *("Inspect-" + view for view in VIEWS)]
         resize = {}
         if job == "validate":
+            simulation = json.loads((output / "simulation.json").read_text(encoding="utf-8-sig"))
+            if request.get("particles") != 4096 or simulation.get("stabilityParticles") != 4096:
+                raise ValueError("Player validation requires a measured 4096-particle stability run")
             state = json.loads((output / "resize-water.json").read_text(encoding="utf-8-sig"))
             if (state.get("view") != "Water" or state.get("tick", -1) < 0 or
                 (state["beforeWidth"], state["beforeHeight"]) != (1280, 720) or
@@ -165,6 +210,8 @@ def main():
     p.add_argument("--wait", type=int, default=120)
     p.add_argument("--timeout", type=int, help="Seconds; interactive Editor defaults to unlimited")
     args = p.parse_args()
+    if args.job == "validate" and args.count != 4096:
+        p.error("Player validation uses 4096 particles. Other particle tiers are supported by bench.")
     OUT.mkdir(exist_ok=True)
     env = os.environ.copy()
     for key in ("FLUIDLAB_SHA", "FLUIDLAB_DIGEST", "FLUIDLAB_EDITOR_CAPTURE"):
@@ -231,7 +278,8 @@ def main():
             package.write_json(output / "inputs-before.json", before)
             if before["sha"] != expected:
                 p.error(f"Editor checkout {before['sha']} differs from expected {expected}")
-            if args.job in ("import", "edit-tests", "play-tests") and before["status"]:
+            if args.job in ("import", "edit-tests", "play-tests", "editor-images", "build") and (
+                    before["status"] or before["mismatchedPaths"]):
                 p.error(f"Frozen inputs contain uncommitted changes. Review inputs-before.json in {output}")
             if args.job in ("editor-images", "build") and package.git("status", "--porcelain", "--untracked-files=all").strip():
                 p.error("Commit source and assets before stamping a build or an Editor capture")

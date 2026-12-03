@@ -4,12 +4,13 @@ This invokes Roslyn with the project's assembly definitions, without starting Un
 It does not perform asset import, shader import, tests or a Player build.
 """
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import plistlib
 import subprocess
 import tempfile
+
+from native_metal.provenance import source_receipt
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "Assets"
@@ -19,10 +20,6 @@ SCOPES = {
     "windows-player-api": ["UNITY_STANDALONE_WIN"],
     "macos-editor-api": ["UNITY_EDITOR", "UNITY_EDITOR_OSX", "UNITY_STANDALONE_OSX", "UNITY_INCLUDE_TESTS"],
 }
-
-
-def sha256(file):
-    return hashlib.sha256(file.read_bytes()).hexdigest()
 
 
 def assemblies():
@@ -125,10 +122,12 @@ def main():
     }
     units = assemblies()
     inputs = sorted({file for unit in units.values() for file in [unit["path"], *unit["sources"]]})
+    inputs += [Path(__file__).resolve(), ROOT/"tools/native_metal/provenance.py",
+               ROOT/"Packages/manifest.json", ROOT/"ProjectSettings/ProjectVersion.txt"]
     report = {"scope": "Offline Roslyn type check, editor reference modules and bundled URP template assemblies",
               "editor": editor, "urp": package["version"], "template": templates[0].parent.name,
               "compiler": subprocess.check_output([*environment["compiler"], "-version"], text=True).strip(),
-              "inputs_sha256": {str(path.relative_to(ROOT)): sha256(path) for path in inputs}, "scopes": {}}
+              "scopes": {}}
     with tempfile.TemporaryDirectory(prefix="fluidlab-roslyn-") as tmp:
         for mode in SCOPES:
             directory = Path(tmp) / mode
@@ -137,6 +136,7 @@ def main():
             report["scopes"][mode] = records
             print(mode, ", ".join(f"{r['assembly']} ({r['files']})" for r in records), flush=True)
     if args.report:
+        report.update(source_receipt(inputs))
         args.report.write_text(json.dumps(report, indent=2) + "\n")
 
 

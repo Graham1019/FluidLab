@@ -30,7 +30,7 @@ namespace FluidLab
             public int round, particles, warmTicks, sampleTicks, width, height, iterations, substeps;
             public long allocatedBufferBytes;
             public double tickSeconds, warmSeconds, sampleSeconds;
-            public string api, gpu, os, preset, view, stageGpuTimings;
+            public string api, gpu, os, preset, view, stageGpuTimings, runId;
             public Vector3 cameraPosition, cameraEuler;
             public bool timingManagerEnabled, supportsGpuRecorder, development;
             public Stamp build;
@@ -46,7 +46,7 @@ namespace FluidLab
             return n;
         }
 
-        public static IEnumerator Run(LabController lab, int count, string output)
+        public static IEnumerator Run(LabController lab, int count, string output, string runId)
         {
             if (Application.isEditor || Debug.isDebugBuild || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
                 throw new InvalidOperationException("Benchmark requires a non-Development graphical Player.");
@@ -75,7 +75,7 @@ namespace FluidLab
                 var cam = lab.LabCamera;
                 var result = new Round
                 {
-                    round = round, particles = count, warmTicks = warm, sampleTicks = sample,
+                    runId = runId, round = round, particles = count, warmTicks = warm, sampleTicks = sample,
                     iterations = lab.Driver.Iterations, substeps = FluidParameters.Substeps,
                     tickSeconds = FluidParameters.TickSeconds,
                     width = cam.scaledPixelWidth, height = cam.scaledPixelHeight,

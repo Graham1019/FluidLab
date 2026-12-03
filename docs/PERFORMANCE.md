@@ -7,10 +7,12 @@
 在目标机器使用非 Development 构建并关闭本任务及 PBR 线启动的持续渲染窗口。两个项目的图形验证、重型导入和构建应通过约定启动器串行执行。对未纳入共享锁的重型负载，待其结束再测。以独立进程运行下列命令，macOS 示例中的文件名以 Info.plist 的 CFBundleExecutable 为准。
 
 ```sh
-python3 tools/benchmark.py --target StandaloneOSX --player "Artifacts/build/StandaloneOSX/Player/FluidLab.app/Contents/MacOS/FluidLab"
+python3 tools/benchmark.py --expected-sha "$(git rev-parse HEAD)" --target StandaloneOSX --player "Artifacts/build/StandaloneOSX/Player/FluidLab.app/Contents/MacOS/FluidLab"
 ```
 
 Windows x64 使用 `--target StandaloneWindows64 --player Artifacts/build/StandaloneWindows64/Player/FluidLab.exe`。启动器实际取得 OS 锁后创建子进程，并等待退出；普通 Player 的功能验证和截图在独立的 4,096 粒子前置验证进程执行。失败会阻止性能采样。所有采样轮使用单个固定透视镜头、开闸的 Dam Break、水面视图、固定 1/60 s tick、两个子步、三次位置迭代、全分辨率 Forward HDR、MSAA 1。启动参数请求 1280×720 窗口，报告记录实际相机像素尺寸。锁定每个显示帧只推进一个固定 tick；诊断读回、界面、用户输入和截图关闭。采样设置 vSyncCount=0、targetFrameRate=−1，操作系统呈现和显示器仍可能限制帧率。
+
+采样开始前，脚本将预期提交解析为完整 SHA，核对内嵌与外部构建凭据、目标平台、Release 配置、输入摘要和完整 Player 文件清单。前置验证和九轮采样须使用相同的二进制清单摘要。每次新进程产生独立的运行 ID，写入日志、完成记录和采样文件。evidence-receipt.json 保存实际工作目录及原始文件的 SHA-256。每个进程均从该构建的 Player 目录启动。
 
 每档每轮从相同预设重置，至少 5 秒预热、10 秒测量，共三轮。默认 tick 1–360 预热、361–1260 采样。任一轮的秒数不足时，批处理延长固定 tick 区间，从第一档重做以保持九轮条件一致。保留尝试目录，只将同一组时长、分辨率、镜头、版本的完整九轮写入 `Artifacts/benchmark/run-*/summary.json`。每档每轮 `round-1.json` 等文件保存所有原始样本。单独调用 `tools/run.py bench` 只产生单档原始记录，批处理才核准完整实验。
 

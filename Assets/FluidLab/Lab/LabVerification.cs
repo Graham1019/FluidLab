@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Security.Cryptography;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -14,6 +15,8 @@ namespace FluidLab
         LabController lab;
         string output;
         string fault;
+        string runId;
+        readonly List<CaptureDigest> captures = new List<CaptureDigest>();
         bool running;
         FluidBenchmark.Stamp stamp;
 
@@ -38,6 +41,8 @@ namespace FluidLab
             if (stamp?.sha?.Length != 40 || stamp.inputDigest?.Length != 64)
                 throw new InvalidDataException("Capture needs a source SHA and input digest.");
             if (mode != "bench" && mode != "validate") throw new ArgumentException("Unknown automation mode");
+            runId = Environment.GetEnvironmentVariable("FLUIDLAB_RUN_ID") ?? Guid.NewGuid().ToString("N");
+            Debug.Log("FluidLab invocation " + runId);
             running = true;
             output = Arg("-fluid-out") ?? Environment.GetEnvironmentVariable("FLUIDLAB_OUTPUT");
             Directory.CreateDirectory(output);
@@ -48,7 +53,7 @@ namespace FluidLab
             lab.HidePanel = true;
             lab.InputEnabled = false;
             int count = int.Parse(Arg("-fluid-count") ?? "4096");
-            StartCoroutine(Guard(mode == "bench" ? FluidBenchmark.Run(lab,count,output) : Verify()));
+            StartCoroutine(Guard(mode == "bench" ? FluidBenchmark.Run(lab,count,output,runId) : Verify()));
         }
 
         void Log(string msg, string stack, LogType type)
@@ -83,11 +88,29 @@ namespace FluidLab
             }
             File.WriteAllText(Path.Combine(output,"complete.json"), JsonUtility.ToJson(new Completion {
                 sha=stamp.sha,inputDigest=stamp.inputDigest,api=SystemInfo.graphicsDeviceType.ToString(),device=SystemInfo.graphicsDeviceName,
-                editor=Application.unityVersion, environment=Application.isEditor ? "Editor" : "Player" },true));
+                editor=Application.unityVersion, environment=Application.isEditor ? "Editor" : "Player", runId=runId,
+                target=Application.platform == RuntimePlatform.OSXPlayer ? "StandaloneOSX" :
+                       Application.platform == RuntimePlatform.WindowsPlayer ? "StandaloneWindows64" : Application.platform.ToString(),
+                configuration=Debug.isDebugBuild ? "Development" : "Release", captures=captures.ToArray() },true));
             Finish(0);
         }
 
-        [Serializable] sealed class Completion { public string sha,inputDigest,api,device,editor,environment; }
+        [Serializable] sealed class Completion
+        {
+            public string sha,inputDigest,api,device,editor,environment,runId,target,configuration;
+            public CaptureDigest[] captures;
+        }
+
+        [Serializable] sealed class CaptureDigest { public string name,sha256; }
+
+        void WriteCapture(string name, Texture2D image)
+        {
+            byte[] png = image.EncodeToPNG();
+            string file = name + ".png";
+            File.WriteAllBytes(Path.Combine(output,file),png);
+            using (var hash = SHA256.Create())
+                captures.Add(new CaptureDigest { name=file, sha256=BitConverter.ToString(hash.ComputeHash(png)).Replace("-","").ToLowerInvariant() });
+        }
 
         void Finish(int code)
         {
@@ -164,11 +187,41 @@ namespace FluidLab
             }
             if (!Application.isEditor)
             {
+                model.Paused = true;
+                FluidSurfaceFeature.View = FluidView.Water;
+                var state = new ResizeEvidence { tick = model.Tick, beforeWidth = Screen.width, beforeHeight = Screen.height };
+                Check(state.beforeWidth != 961 || state.beforeHeight != 573,"Native resize requires a size change");
+                yield return CaptureWater("Resize-before",state.beforeWidth,state.beforeHeight,state.tick);
                 Screen.SetResolution(961,573,FullScreenMode.Windowed);
                 for (int i=0; i<120 && (Screen.width!=961 || Screen.height!=573); i++) yield return null;
-                Check(Screen.width==961 && Screen.height==573,"Native resize");
-                yield return Capture("Resize");
+                yield return CaptureWater("Resize",961,573,state.tick);
+                state.afterWidth = Screen.width;
+                state.afterHeight = Screen.height;
+                state.view = FluidSurfaceFeature.View.ToString();
+                File.WriteAllText(Path.Combine(output,"resize-water.json"),JsonUtility.ToJson(state,true));
             }
+        }
+
+        [Serializable] sealed class ResizeEvidence
+        {
+            public int beforeWidth, beforeHeight, afterWidth, afterHeight;
+            public long tick;
+            public string view;
+        }
+
+        IEnumerator CaptureWater(string name, int width, int height, long tick)
+        {
+            int waterFrame = -1;
+            FluidSurfaceFeature.CompositeObserved = (view,w,h) =>
+                waterFrame = view == FluidView.Water && w == width && h == height ? Time.frameCount : -1;
+            try
+            {
+                yield return null;
+                yield return Capture(name);
+                Check(waterFrame == Time.frameCount && Screen.width == width && Screen.height == height &&
+                    lab.Driver.Paused && lab.Driver.Tick == tick, "Missing paused Water composite at " + name);
+            }
+            finally { FluidSurfaceFeature.CompositeObserved = null; }
         }
 
         IEnumerator Capture(string name)
@@ -184,7 +237,7 @@ namespace FluidLab
                     RenderTexture.active = null;
                     frame.ReadPixels(new Rect(0,0,frame.width,frame.height),0,0);
                     frame.Apply();
-                    File.WriteAllBytes(Path.Combine(output,name+".png"),frame.EncodeToPNG());
+                    WriteCapture(name,frame);
                 }
                 finally { RenderTexture.active = previous; Destroy(frame); }
                 yield break;
@@ -204,7 +257,7 @@ namespace FluidLab
                 pixels = new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
                 pixels.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);
                 pixels.Apply();
-                File.WriteAllBytes(Path.Combine(output,name+".png"),pixels.EncodeToPNG());
+                WriteCapture(name,pixels);
             }
             finally
             {

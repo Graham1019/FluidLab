@@ -6,10 +6,14 @@ from contextlib import contextmanager
 import os
 from pathlib import Path
 import signal
+import struct
 import subprocess
 import sys
 import time
+import uuid
 import xml.etree.ElementTree as ET
+
+import package_player as package
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "Artifacts"
@@ -17,6 +21,7 @@ VERSION = (ROOT / "ProjectSettings/ProjectVersion.txt").read_text().splitlines()
 DEFAULT_EDITOR = Path("/Applications/Unity/Hub/Editor") / VERSION / "Unity.app/Contents/MacOS/Unity"
 TESTS = {
     "edit-tests": {"FluidLab.Tests.ProjectTests.PipelineAssetsAndShadersResolve",
+                   "FluidLab.Tests.ProjectTests.InitializePreservesFrozenInputs",
                    "FluidLab.Tests.ProjectTests.SavedLabOwnsExactlyOneSimulationAndGameCamera"},
     "play-tests": {"FluidLab.Tests.ComputeTests.TypedBufferRoundTrip",
                    "FluidLab.Tests.ComputeTests.NumericFixturesAndLongRun"},
@@ -46,9 +51,9 @@ def lease(path, timeout):
         yield handle
 
 
-def run_child(argv, timeout, env, handle):
+def run_child(argv, timeout, env, handle, cwd):
     print("Launching", argv[0], flush=True)
-    child = subprocess.Popen([str(v) for v in argv], cwd=ROOT, env=env,
+    child = subprocess.Popen([str(v) for v in argv], cwd=cwd, env=env,
                              start_new_session=(os.name != "nt"),
                              pass_fds=() if os.name == "nt" else (handle.fileno(),))
     try:
@@ -63,11 +68,97 @@ def run_child(argv, timeout, env, handle):
                 child.wait()
 
 
+INPUTS = ("Assets", "Packages", "ProjectSettings")
+API = {"StandaloneOSX": "Metal", "StandaloneWindows64": "Direct3D11"}
+VIEWS = ("Water", "Particles", "Density", "Speed", "Neighbors", "Grid", "Depth", "Thickness", "Normals")
+
+
+def source_snapshot():
+    head = package.resolve_commit("HEAD")
+    names = package.git("ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", *INPUTS)
+    entries = {}
+    for name in sorted(set(os.fsdecode(names).split("\0")) - {""}):
+        path = ROOT / name
+        if path.is_symlink():
+            entries[name] = ["link", os.readlink(path)]
+        elif path.is_file():
+            entries[name] = [path.stat().st_mode & 0o111, package.digest(path)]
+        else:
+            entries[name] = None
+    return {
+        "sha": head,
+        "inputDigest": hashlib.sha256(package.git("ls-tree", "-rz", head, "--", *INPUTS)).hexdigest(),
+        "workingInputDigest": package.payload_digest(entries),
+        "status": os.fsdecode(package.git("status", "--porcelain", "--untracked-files=all", "--", *INPUTS)).splitlines(),
+    }
+
+
+def check_evidence(output, job, request):
+    result = json.loads((output / "complete.json").read_text(encoding="utf-8-sig"))
+    build = request["source"] if job == "editor-images" else request["build"]
+    fields = {"sha": build["sha"], "inputDigest": build["inputDigest"], "editor": build["editor"],
+              "runId": request["runId"], "environment": "Editor" if job == "editor-images" else "Player"}
+    if job != "editor-images":
+        fields.update(target=build["target"], configuration=build["configuration"], api=API[build["target"]])
+    if any(result.get(key) != value for key, value in fields.items()) or not result.get("device") or result.get("api") in (None, "", "Null"):
+        raise ValueError("Completion differs from the requested source, device or invocation")
+    log = output / "unity.log"
+    if ("FluidLab invocation " + request["runId"]) not in log.read_text(encoding="utf-8-sig", errors="replace"):
+        raise ValueError("Unity log lacks the current invocation ID")
+    names = ["complete.json", "unity.log"]
+    if job == "bench":
+        for number in range(1, 4):
+            name = f"round-{number}.json"
+            raw = json.loads((output / name).read_text(encoding="utf-8-sig"))
+            if (raw.get("build") != build or raw.get("runId") != request["runId"] or
+                    raw.get("round") != number or raw.get("particles") != request["particles"] or
+                    raw.get("api") != fields["api"] or raw.get("development") is not False):
+                raise ValueError(f"Benchmark round identity or workload mismatch: {name}")
+            names.append(name)
+    else:
+        names.extend(["compute.json", "simulation.json", "surface.txt"])
+        captures = ["DamBreak-Water", "Stir-Water", *("Inspect-" + view for view in VIEWS)]
+        resize = {}
+        if job == "validate":
+            state = json.loads((output / "resize-water.json").read_text(encoding="utf-8-sig"))
+            if (state.get("view") != "Water" or state.get("tick", -1) < 0 or
+                (state["beforeWidth"], state["beforeHeight"]) != (1280, 720) or
+                (state["afterWidth"], state["afterHeight"]) != (961, 573)):
+                raise ValueError("Expected a paused Water view at both requested window sizes")
+            names.append("resize-water.json")
+            captures.extend(["Inspect-controls", "Resize-before", "Resize"])
+            resize = {"Resize-before": (1280, 720), "Resize": (961, 573)}
+        for capture in captures:
+            name = capture + ".png"
+            with (output / name).open("rb") as stream:
+                header = stream.read(24)
+            if len(header) != 24 or header[:16] != b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR":
+                raise ValueError(f"Invalid PNG header: {name}")
+            dimensions = struct.unpack(">II", header[16:24])
+            if min(dimensions) <= 0 or (capture in resize and dimensions != resize[capture]):
+                raise ValueError(f"Unexpected image dimensions: {name} {dimensions}")
+            names.append(name)
+    fingerprints = {}
+    for name in names:
+        path = output / name
+        if path.is_symlink() or not path.is_file() or path.stat().st_size == 0:
+            raise ValueError(f"Missing current evidence file: {name}")
+        fingerprints[name] = package.digest(path)
+    if job != "bench":
+        captures = {name: sha for name, sha in fingerprints.items() if name.endswith(".png")}
+        recorded = result["captures"]
+        if (len(recorded) != len(captures) or
+                {item["name"]: item["sha256"] for item in recorded} != captures):
+            raise ValueError("Screenshots differ from the bytes recorded by this capture invocation")
+    return fingerprints
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("job", choices=["init", "edit-tests", "play-tests", "editor-images", "editor", "build", "validate", "bench"])
+    p.add_argument("job", choices=["import", "init", "force-rebuild", "edit-tests", "play-tests", "editor-images", "editor", "build", "validate", "bench"])
     p.add_argument("--editor", default=os.environ.get("UNITY_EDITOR", str(DEFAULT_EDITOR)))
     p.add_argument("--target", choices=["StandaloneOSX", "StandaloneWindows64"], default="StandaloneOSX")
+    p.add_argument("--expected-sha", default="HEAD", help="candidate commit to verify (defaults to current HEAD)")
     p.add_argument("--player", type=Path)
     p.add_argument("--out", type=Path)
     p.add_argument("--count", choices=[4096, 16384, 32768], type=int, default=4096)
@@ -76,15 +167,19 @@ def main():
     args = p.parse_args()
     OUT.mkdir(exist_ok=True)
     env = os.environ.copy()
+    for key in ("FLUIDLAB_SHA", "FLUIDLAB_DIGEST", "FLUIDLAB_EDITOR_CAPTURE"):
+        env.pop(key, None)
     output = (args.out or OUT / args.job / args.target).resolve()
-    if args.out is None and args.job in ("validate","bench","editor-images","edit-tests","play-tests"):
+    if args.out is None and args.job != "build":
         output /= "run-" + str(time.time_ns())
     output.mkdir(parents=True, exist_ok=True)
-    if args.job in ("validate","bench","editor-images","edit-tests","play-tests") and any(output.iterdir()):
+    if any(output.iterdir()):
         p.error("This evidence directory already contains data. Use a fresh --out or the default timestamped directory.")
     log = output / "unity.log"
     env["FLUIDLAB_OUTPUT"] = str(output)
-    if args.job in ("validate", "bench"):
+    player_job = args.job in ("validate", "bench")
+    expected = package.resolve_commit(args.expected_sha)
+    if player_job:
         if args.player is None or not args.player.is_file():
             p.error("--player must point to the executable inside a complete Player")
         argv = [args.player.resolve(), "-fluidlab", args.job, "-fluid-out", output,
@@ -99,18 +194,13 @@ def main():
         if args.job in ("edit-tests", "play-tests"):
             argv += ["-runTests", "-testPlatform", "EditMode" if args.job == "edit-tests" else "PlayMode",
                      "-testResults", output / "tests.xml"]
+        elif args.job == "import":
+            argv += ["-quit"]
         elif args.job != "editor":
-            method = {"init": "Initialize", "build": "Build", "editor-images": "CaptureEditor"}[args.job]
+            method = {"init": "Initialize", "force-rebuild": "ForceRebuild", "build": "Build", "editor-images": "CaptureEditor"}[args.job]
             argv += ["-executeMethod", "FluidLab.Editor.LabProject." + method]
             if args.job != "editor-images":
                 argv += ["-quit"]
-        if args.job in ("editor-images","build"):
-            status = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=all"], cwd=ROOT)
-            if status.strip():
-                p.error("Commit source and assets before stamping a build or an Editor capture")
-            env["FLUIDLAB_DIGEST"] = hashlib.sha256(subprocess.check_output(
-                ["git", "ls-tree", "-rz", "HEAD", "--", "Assets", "Packages", "ProjectSettings"], cwd=ROOT)).hexdigest()
-            env["FLUIDLAB_SHA"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT,text=True).strip()
         if args.job not in ("init", "edit-tests", "build") and sys.platform == "darwin":
             argv += ["-force-metal"]
     # Acquire GPU lease for imports/builds too, keeping heavy work outside performance runs.
@@ -126,9 +216,43 @@ def main():
             if holder.stdout.strip():
                 p.error("A process has the project open. Close its owning Editor normally and retry.")
         results = output / "tests.xml"
-        success = output / "complete.json"
         timeout = args.timeout if args.timeout is not None or args.job == "editor" else 1800
-        rc = run_child(argv, timeout, env, lock_handle)
+        if any(output.iterdir()):
+            p.error(f"Evidence directory already in use: {output}")
+        run_id = uuid.uuid4().hex
+        env["FLUIDLAB_RUN_ID"] = run_id
+        cwd = ROOT
+        request = {"job": args.job, "runId": run_id}
+        if player_job:
+            cwd, build, payload = package.verify_player(args.player, args.target, expected)
+            request.update(build=build, payloadSha256=payload, particles=args.count)
+        else:
+            before = source_snapshot()
+            package.write_json(output / "inputs-before.json", before)
+            if before["sha"] != expected:
+                p.error(f"Editor checkout {before['sha']} differs from expected {expected}")
+            if args.job in ("import", "edit-tests", "play-tests") and before["status"]:
+                p.error(f"Frozen inputs contain uncommitted changes. Review inputs-before.json in {output}")
+            if args.job in ("editor-images", "build") and package.git("status", "--porcelain", "--untracked-files=all").strip():
+                p.error("Commit source and assets before stamping a build or an Editor capture")
+            request["source"] = {"sha": expected, "inputDigest": before["inputDigest"], "editor": VERSION}
+            if args.job in ("editor-images", "build"):
+                env.update(FLUIDLAB_SHA=expected, FLUIDLAB_DIGEST=before["inputDigest"])
+        request["cwd"] = str(cwd)
+        package.write_json(output / "run-request.json", request)
+        try:
+            rc = run_child(argv, timeout, env, lock_handle, cwd=cwd)
+            package.write_json(output / "process-result.json", {"exitCode": rc, "log": str(log), "runId": run_id})
+        except (OSError, subprocess.TimeoutExpired, KeyboardInterrupt) as error:
+            package.write_json(output / "process-result.json",
+                               {"error": type(error).__name__, "detail": str(error), "log": str(log), "runId": run_id})
+            raise
+        finally:
+            if not player_job:
+                after = source_snapshot()
+                package.write_json(output / "inputs-after.json", after)
+        if not player_job and before != after and args.job not in ("init", "force-rebuild", "editor"):
+            raise SystemExit(f"Unity exit {rc}; {log}. Frozen project inputs changed. Review retained differences and refreeze before retrying: {output}")
         if rc:
             raise SystemExit(f"Unity exit {rc}; {log}")
         if args.job == "build":
@@ -142,11 +266,10 @@ def main():
             if result.get("result") != "Passed" or not TESTS[args.job].issubset(passed):
                 raise SystemExit(f"No passing test run: {results}")
         if args.job in ("validate","bench","editor-images"):
-            result = json.loads(success.read_text(encoding="utf-8-sig"))
-            expected_env = "Editor" if args.job == "editor-images" else "Player"
-            if (result.get("environment") != expected_env or result.get("api") in (None,"Null")
-                    or len(result.get("sha","")) != 40 or len(result.get("inputDigest","")) != 64):
-                raise SystemExit(f"Incomplete source/device evidence: {success}")
+            hashes = check_evidence(output, args.job, request)
+            if player_job and package.verify_player(args.player, args.target, expected)[2] != request["payloadSha256"]:
+                raise ValueError("Player payload changed during validation")
+            package.write_json(output / "evidence-receipt.json", {"request": request, "filesSha256": hashes})
     print(f"Process exit 0; evidence directory {output}")
 
 

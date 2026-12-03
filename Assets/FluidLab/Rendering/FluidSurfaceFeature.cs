@@ -12,6 +12,7 @@ namespace FluidLab
     {
         public static FluidView View { get; set; } = FluidView.Water;
         internal static SurfaceProbe Probe;
+        internal static System.Action<FluidView,int,int> CompositeObserved;
         Material material;
         SurfacePass pass;
 
@@ -255,6 +256,8 @@ namespace FluidLab
                 Bind(block,"_Normals",i.Normals);
                 context.cmd.DrawProcedural(Matrix4x4.identity,data.Material,(int)data.Stage,MeshTopology.Triangles,
                     particleDraw ? 6 : 3, particleDraw ? f.Count : 1, block);
+                if (data.Stage == Stage.Composite && f.Probe == null)
+                    CompositeObserved?.Invoke(f.View,(int)f.Size.x,(int)f.Size.y);
                 if (data.Stage == Stage.Probe) ++f.Probe.Measurements;
             }
         }

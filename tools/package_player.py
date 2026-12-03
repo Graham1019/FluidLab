@@ -36,7 +36,7 @@ def write_json(path, value):
     path.write_text(json.dumps(value, sort_keys=True, indent=2)+"\n", encoding="utf-8")
 
 
-def inventory(directory):
+def inventory(directory, target):
     rows = {}
     for p in sorted(directory.rglob("*")):
         rel = p.relative_to(directory).as_posix()
@@ -47,7 +47,7 @@ def inventory(directory):
             rows[rel] = {"link": dest}
         elif p.is_file():
             rows[rel] = {"size": p.stat().st_size, "sha256": digest(p)}
-            if os.name != "nt":
+            if target == "StandaloneOSX":
                 rows[rel]["execute"] = stat.S_IMODE(p.stat().st_mode) & 0o111
         elif not p.is_dir():
             raise ValueError(f"Unsupported package member {p}")
@@ -83,14 +83,21 @@ def executable(player, target):
     return path, player / "FluidLab_Data"
 
 
-def check_build(folder, target, expected):
-    metadata = json.loads((folder/"build-info.json").read_text(encoding="utf-8-sig"))
+def resolve_commit(revision):
+    return git("rev-parse", "--verify", "--end-of-options", revision+"^{commit}").decode().strip()
+
+
+def expected_build(target, expected):
     source_digest = hashlib.sha256(git("ls-tree", "-rz", expected, "--", "Assets", "Packages", "ProjectSettings")).hexdigest()
     version = git("show", expected+":ProjectSettings/ProjectVersion.txt").decode().splitlines()[0].split()[1]
     manifest = json.loads(git("show", expected+":Packages/manifest.json"))
-    fields = {"sha": expected, "configuration": "Release", "target": target, "editor": version,
+    return {"sha": expected, "configuration": "Release", "target": target, "editor": version,
               "urp": manifest["dependencies"]["com.unity.render-pipelines.universal"], "inputDigest": source_digest}
-    for key, value in fields.items():
+
+
+def check_build(folder, target, expected):
+    metadata = json.loads((folder/"build-info.json").read_text(encoding="utf-8-sig"))
+    for key, value in expected_build(target, expected).items():
         if metadata.get(key) != value:
             raise ValueError(f"Build stamp mismatch {key}, expected {value}, found {metadata.get(key)!r}")
     _, data = executable(folder/"Player", target)
@@ -100,6 +107,32 @@ def check_build(folder, target, expected):
     if not any((data/name).is_file() for name in ("globalgamemanagers", "data.unity3d")):
         raise ValueError("Player data payload is incomplete")
     return metadata
+
+
+def checked_inventory(folder, metadata):
+    files = inventory(folder / "Player", metadata["target"])
+    receipt = json.loads((folder / "build-content.json").read_text(encoding="utf-8"))
+    if receipt != {"build": metadata, "files": files}:
+        raise ValueError("On-disk Player differs from its build inventory")
+    return files
+
+
+def payload_digest(files):
+    content = json.dumps(files, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(content).hexdigest()
+
+
+def verify_player(player, target, expected):
+    path = player.resolve(strict=True)
+    for directory in path.parents:
+        if directory.name == "Player":
+            folder = directory.parent
+            metadata = check_build(folder, target, expected)
+            binary, _ = executable(directory, target)
+            if binary.resolve() != path:
+                raise ValueError("Requested executable differs from the stamped Player")
+            return directory, metadata, payload_digest(checked_inventory(folder, metadata))
+    raise ValueError("Player executable must be in a stamped build or extracted package")
 
 
 def copy_licenses(staged, expected):
@@ -157,18 +190,18 @@ def main():
     parser.add_argument("--expected-sha", default="HEAD", help="commit used by the build")
     parser.add_argument("--validate-moved", action="store_true", help="run the native relocated ordinary Player validation under the shared lock")
     args = parser.parse_args()
-    expected = git("rev-parse", "--verify", args.expected_sha+"^{commit}").decode().strip()
+    expected = resolve_commit(args.expected_sha)
     folder = (args.build_dir or ROOT / "Artifacts/build" / args.target).resolve()
     metadata = check_build(folder, args.target, expected)
     receipt = folder/"build-content.json"
-    source = inventory(folder/"Player")
     if args.action=="stamp":
-        write_json(receipt, {"build": metadata, "files": source})
+        source = inventory(folder/"Player", args.target)
+        with receipt.open("x", encoding="utf-8") as stream:
+            json.dump({"build": metadata, "files": source}, stream, sort_keys=True, indent=2)
+            stream.write("\n")
         print(f"Recorded {len(source)} Player entries at {receipt}")
         return
-    saved = json.loads(receipt.read_text(encoding="utf-8"))
-    if saved != {"build":metadata, "files":source}:
-        raise ValueError("On-disk Player differs from the fresh build inventory")
+    source = checked_inventory(folder, metadata)
     if args.validate_moved and not native(args.target):
         raise ValueError("Relocated runtime validation requires a matching host")
     if Path(tempfile.gettempdir()).resolve().is_relative_to(ROOT):
@@ -186,7 +219,8 @@ def main():
             shutil.copytree(folder/"Player", staged/"Player", symlinks=True)
         copy_licenses(staged, expected)
         shutil.copy2(folder/"build-info.json", staged/"build-info.json")
-        items = inventory(staged)
+        shutil.copy2(receipt, staged/"build-content.json")
+        items = inventory(staged, args.target)
         write_json(staged/"manifest.json", {"build":metadata, "files":items})
         archive = Path(publishing)/(label+".zip")
         archive_tree(staged, archive, args.target)
@@ -194,22 +228,28 @@ def main():
         moved.mkdir()
         extract(archive, moved, args.target)
         unpacked = moved/label
-        actual = inventory(unpacked)
+        actual = inventory(unpacked, args.target)
         actual.pop("manifest.json")
         unpacked_manifest = json.loads((unpacked/"manifest.json").read_text(encoding="utf-8"))
-        if actual != items or unpacked_manifest != {"build":metadata, "files":items} or inventory(unpacked/"Player") != source:
+        if actual != items or unpacked_manifest != {"build":metadata, "files":items} or inventory(unpacked/"Player", args.target) != source:
             raise ValueError("Relocated Player inventory differs from build or package manifest")
         check_build(unpacked, args.target, expected)
+        checked_inventory(unpacked, metadata)
         runtime = "not run"
+        moved_evidence = None
         if args.validate_moved:
             player, _ = executable(unpacked/"Player", args.target)
+            moved_evidence = output/(label+"-moved-validation-"+str(time.time_ns()))
             subprocess.run([sys.executable, ROOT/"tools/run.py", "validate", "--target", args.target,
-                            "--player", player, "--out", output/(label+"-moved-validation-"+str(time.time_ns()))], check=True)
+                            "--expected-sha", expected, "--player", player, "--out", moved_evidence],
+                           check=True, cwd=unpacked/"Player")
             runtime = "passed"
         checksum = digest(archive)
         name = f"{label}-{checksum[:12]}"
         report = {"archive":name+".zip", "sha256":checksum, "bytes":archive.stat().st_size, "build":metadata,
-                  "verified_files":len(items), "relocation_path":str(unpacked), "relocation_runtime":runtime}
+                  "verified_files":len(items), "relocation_path":str(unpacked), "relocation_runtime":runtime,
+                  "relocation_evidence": str(moved_evidence) if moved_evidence else None,
+                  "payloadSha256":payload_digest(source)}
         sidecar = Path(publishing)/(name+".json")
         write_json(sidecar, report)
         os.replace(archive, output/report["archive"])

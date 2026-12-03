@@ -9,6 +9,8 @@ import subprocess
 import sys
 import tempfile
 
+import package_player as package
+
 ROOT = Path(__file__).resolve().parents[1]
 TIERS = (4096, 16384, 32768)
 METRICS = ("wallMs", "cpuSubmitMs", "cpuFrameMs", "mainThreadMs", "renderThreadMs", "gpuFrameMs")
@@ -22,11 +24,26 @@ def statistics_ms(values):
             "p95":finite[math.ceil(.95*len(finite))-1]}
 
 
-def summarize(folder, count, warm, sample):
+def checked_request(folder, job, expected, payload, count):
+    receipt = json.loads((folder / "evidence-receipt.json").read_text(encoding="utf-8"))
+    request = receipt["request"]
+    if (request["job"] != job or request["build"] != expected or request["payloadSha256"] != payload
+            or request["particles"] != count or not request["runId"]):
+        raise ValueError("Invocation receipt differs from the benchmark candidate or workload")
+    return request, receipt["filesSha256"]
+
+
+def summarize(folder, count, warm, sample, expected, payload):
+    request, hashes = checked_request(folder, "bench", expected, payload, count)
     rounds = []
     comparable = None
     for number in range(1,4):
-        raw = json.loads((folder/f"round-{number}.json").read_text(encoding="utf-8-sig"))
+        path = folder/f"round-{number}.json"
+        if package.digest(path) != hashes[path.name]:
+            raise ValueError("Benchmark round differs from the validated runtime evidence")
+        raw = json.loads(path.read_text(encoding="utf-8-sig"))
+        if raw["build"] != expected or raw["runId"] != request["runId"]:
+            raise ValueError("Benchmark round came from a different build or invocation")
         rows = raw.pop("samples")
         ticks = list(range(warm+1, warm+sample+1))
         if ([x["tick"] for x in rows] != ticks or raw["sampleTicks"] != sample or raw["warmTicks"] != warm or
@@ -54,6 +71,7 @@ def summarize(folder, count, warm, sample):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--player", type=Path, required=True)
+    p.add_argument("--expected-sha", default="HEAD", help="candidate commit to verify before every invocation")
     p.add_argument("--target", choices=("StandaloneOSX","StandaloneWindows64"), required=True)
     p.add_argument("--out", type=Path, default=ROOT/"Artifacts/benchmark")
     p.add_argument("--timeout", type=int, default=3600, help="seconds per tier Player invocation")
@@ -61,12 +79,15 @@ def main():
     args = p.parse_args()
     if not args.player.is_file():
         p.error("Point --player to the native executable in the compliant build")
+    expected = package.resolve_commit(args.expected_sha)
+    _, build, payload = package.verify_player(args.player, args.target, expected)
     args.out.mkdir(parents=True,exist_ok=True)
-    folder = Path(tempfile.mkdtemp(prefix="run-",dir=args.out))
+    folder = Path(tempfile.mkdtemp(prefix="run-",dir=args.out)).resolve()
     # Establish numerical and graphical correctness in a different process before timed tiers.
     subprocess.run([sys.executable, ROOT/"tools/run.py", "validate", "--player", args.player.resolve(),
-                    "--target", args.target, "--count", "4096", "--out", folder/"preflight-4096",
+                    "--target", args.target, "--expected-sha", expected, "--count", "4096", "--out", folder/"preflight-4096",
                     "--wait", str(args.wait), "--timeout", str(args.timeout)], check=True)
+    checked_request(folder/"preflight-4096", "validate", build, payload, 4096)
     warm, sample = 360, 900
     for attempt in range(1,5):
         series, condition = {}, None
@@ -75,9 +96,9 @@ def main():
             dst = folder/f"attempt-{attempt}"/str(tier)
             env = dict(os.environ, FLUIDLAB_WARM_TICKS=str(warm), FLUIDLAB_SAMPLE_TICKS=str(sample))
             subprocess.run([sys.executable, ROOT/"tools/run.py", "bench", "--player", args.player.resolve(),
-                            "--target", args.target, "--count", str(tier), "--out", dst,
+                            "--target", args.target, "--expected-sha", expected, "--count", str(tier), "--out", dst,
                             "--wait",str(args.wait),"--timeout",str(args.timeout)], check=True, env=env)
-            facts, rounds = summarize(dst,tier,warm,sample)
+            facts, rounds = summarize(dst,tier,warm,sample,build,payload)
             if condition is not None and facts != condition:
                 raise ValueError("Cross-tier frame configuration or build identity drift")
             condition = facts
@@ -90,7 +111,7 @@ def main():
                 break
             series[tier] = rounds
         if (next_warm, next_sample)==(warm,sample):
-            report = {"conditions":condition, "tierRounds":series, "tickRangeInclusive":[warm+1,warm+sample],
+            report = {"payloadSha256":payload, "conditions":condition, "tierRounds":series, "tickRangeInclusive":[warm+1,warm+sample],
                       "rawRoot":f"attempt-{attempt}", "passGpuMs":"unavailable"}
             (folder/"summary.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n",encoding="utf-8")
             print(folder/"summary.json")

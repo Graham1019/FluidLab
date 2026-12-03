@@ -1,0 +1,29 @@
+test_old_candidate_rejected_before_launch (test_player_identity.PlayerIdentityTests) ... FAIL
+test_relocated_child_uses_external_working_directory (test_player_identity.PlayerIdentityTests) ... ERROR
+
+======================================================================
+ERROR: test_relocated_child_uses_external_working_directory (test_player_identity.PlayerIdentityTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/grahm/Documents/ChatGPT/FluidLab/tools/test_player_identity.py", line 59, in test_relocated_child_uses_external_working_directory
+    rc = run.run_child(cmd, 10, None, handle, cwd=self.player.parent)
+TypeError: run_child() got an unexpected keyword argument 'cwd'
+
+======================================================================
+FAIL: test_old_candidate_rejected_before_launch (test_player_identity.PlayerIdentityTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/grahm/Documents/ChatGPT/FluidLab/tools/test_player_identity.py", line 50, in test_old_candidate_rejected_before_launch
+    run.main()
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.012s
+
+FAILED (failures=1, errors=1)
+Process exit 0; evidence directory /private/var/folders/vr/3rjb_bt535z942y3g5q5kj2r0000gn/T/FluidLab 中文 路径 qst4ihc2/evidence
+Launching /Library/Developer/CommandLineTools/usr/bin/python3
+Reviewed launcher at c9dfe5dc9b5ef2432a7d9be5b0449bc9080cbeab
+Probe is a Python subprocess, no Unity or graphics
+Extracted fixture directory: /private/var/folders/vr/3rjb_bt535z942y3g5q5kj2r0000gn/T/旧版本 移动 gfftctcz
+Observed child cwd: /Users/grahm/Documents/ChatGPT/FluidLab

@@ -1,26 +1,34 @@
 # 启动、验证与打包
 
-## 本机启动
+## 冻结工程与首次导入
 
-Unity Hub 4.0.2、Apple Silicon Editor 6000.3.29f1、Mac Mono 与 Windows Mono 已安装。2026-12-01，Hub 报告本机未登录且没有激活许可，Editor 初始化退出 198。请在 Unity Hub 登录自己的账号，并按实际资格激活已有或适用的 Unity 许可。恢复时先运行以下命令（仓库根目录，Python 3.9 或更新）。
+使用 Unity 6000.3.29f1、URP 17.3.0 和 Python 3.9 或更新版本。macOS 默认 Editor 位于 `/Applications/Unity/Hub/Editor/6000.3.29f1/Unity.app/Contents/MacOS/Unity`，其他位置用 `--editor` 或 `UNITY_EDITOR` 指定。2026-12-03 本机官方 CLI 报告未激活许可，干净副本的 Editor 在项目导入前退出 198。Graham 在 Unity Hub 激活适用许可后，从干净的功能分支检出开始。
 
 ```sh
-python3 tools/run.py init
+git rev-parse HEAD
 git status --short
-python3 tools/run.py editor
+python3 tools/run.py import
+git status --short -- Assets Packages ProjectSettings
 ```
 
-启动窗口后打开 `Assets/FluidLab/Scenes/FluidLab.unity` 并按 Play。菜单 **FluidLab → Initialize lab** 可重建缺少的场景、三个预设、管线和 Renderer Feature，并保存单一构建场景。工程已经提交可导入的序列化场景和引用。首次真实导入可能升级模板序列化格式和 UPM 文件，核对差异并提交后再构建。默认使用安装目录 `/Applications/Unity/Hub/Editor/6000.3.29f1/Unity.app/Contents/MacOS/Unity`。其他位置用 `--editor` 或环境变量 `UNITY_EDITOR`。
+| 命令 | 对工程的操作 |
+| --- | --- |
+| `import` | 原样批处理导入后退出。Unity 直接读取已提交的场景、预设、URP 配置和 Renderer Feature。 |
+| `editor` | 打开普通 Editor。打开 `Assets/FluidLab/Scenes/FluidLab.unity`，按 Play。退出窗口后继续其他图形作业。 |
+| `init` | 按需初始化。完整工程只调用检查；有资产缺失时创建缺项。已存在但读不出的资产会报错。 |
+| `force-rebuild` | 显式重写实验室场景、预设、渲染与项目默认值；用于单独的重建试验。Editor 菜单中有对应的确认对话框。 |
 
-## 资源互斥
+启动器把每次作业的命令身份、退出码、日志和输入快照写入 `Artifacts/<job>/<target>/run-…/`。输入快照覆盖 Assets、Packages、ProjectSettings 的 Git 状态、提交树摘要和工作文件实际摘要。原样导入、测试和构建需要干净输入。首次导入若改写序列化或包锁，启动器会报告差异并保留现场。检查 `git diff -- Assets Packages ProjectSettings` 和新增文件，核实 Unity 版本与改写原因，单独提交必要迁移，再从新候选重复原样导入。
 
-图形作业从启动到进程退出均持有 `~/Library/Caches/GrahamGraphicsLab/gpu-validation.lock` 的 OS 独占锁。编辑器交互会一直占用此锁，关闭自己的 Editor 窗口后再启动 PlayMode、Player 或 PBR 测试。同一工程一次只开一个 Editor。构建和导入也通过同一启动器，避免与正式采样重叠。锁超时可通过 `--wait` 延长。项目锁如有冲突，先核实当前打开的项目和进程，并由其所有者正常关闭。
+图形作业从启动到本次进程退出持有 `~/Library/Caches/GrahamGraphicsLab/gpu-validation.lock` 的 OS 独占锁，包含交互 Editor、测试、构建和 Player 采样。同一项目一次只开一个 Editor。用 `--wait` 等待现有持有者正常退出。
 
-## 分层复现
+## 校验与取证
 
 ```sh
 python3 tools/check_source.py
 python3 tools/check_scene.py
+python3 -m unittest discover -s tools -p 'test_*.py' -v
+python3 -m unittest tools.tests.test_dam_gate -v
 python3 -m reference.check
 python3 tools/check_managed.py --editor /Applications/Unity/Hub/Editor/6000.3.29f1/Unity.app
 python3 tools/run.py edit-tests
@@ -28,19 +36,23 @@ python3 tools/run.py play-tests
 python3 tools/run.py editor-images
 ```
 
-离线 Roslyn 检查只验证类型。EditMode 使用测试运行器，PlayMode 需要真实 Compute、同步读回和非 Null 设备。Editor 图像作业在 Play Mode 运行 fixture、读取实际相机目标并保存 PNG。Editor 的 PNG 取自实际相机 RT。普通 Player 读取呈现后的窗体，包含单独的 Inspect-controls 面板图。每次查看生成的三个预设 PNG、水面遮挡和 resize，记录审阅者与源码 SHA。截图及测试的默认输出按每次运行新建目录。自行传入 --out 时使用空目录。数值通过与人工看图是两个步骤。非 Unity 的 Metal 补充验证位于 `tools/native_metal/`，需要 macOS Command Line Tools、glslang 与 SPIRV-Cross。
+源码指纹校验需要包含原始 Review 和生成提交的 Git 历史。EditMode 要求命名的场景、管线和两次初始化输入一致性三个测试通过。PlayMode 使用真实计算设备并读回。Editor 图片取自实际 Game Camera。离线光栅检查命令为 `python3 tools/shader_check/raster.py --editor <Unity.app> --dxc-headers <v1.8.2505.1头文件目录>`；Windows SDK 的 Compute 编译使用 `python tools/shader_check/d3d11.py --report d3d11-compute.json`。独立 M5 Pro 夹具、三档溃坝及长程命令见 [Metal 验证](../tools/native_metal/README.md)。
 
-## 独立 Player
+## Release Player
+
+以下命令在 macOS 项目根目录执行。首行把预期提交固定为当前候选，每个入口也独立核对其输入摘要。
 
 ```sh
-python3 tools/run.py build --target StandaloneOSX
-python3 tools/run.py validate --target StandaloneOSX --player Artifacts/build/StandaloneOSX/Player/FluidLab.app/Contents/MacOS/FluidLab
-python3 tools/package_player.py package --target StandaloneOSX --validate-moved
-python3 tools/benchmark.py --target StandaloneOSX --player Artifacts/build/StandaloneOSX/Player/FluidLab.app/Contents/MacOS/FluidLab
-python3 tools/run.py build --target StandaloneWindows64
-python3 tools/package_player.py package --target StandaloneWindows64
+candidate=$(git rev-parse HEAD)
+player=Artifacts/build/StandaloneOSX/Player/FluidLab.app/Contents/MacOS/FluidLab
+python3 tools/run.py build --target StandaloneOSX --expected-sha "$candidate"
+python3 tools/run.py validate --target StandaloneOSX --expected-sha "$candidate" --player "$player"
+python3 tools/package_player.py package --target StandaloneOSX --expected-sha "$candidate" --validate-moved
+python3 tools/benchmark.py --target StandaloneOSX --expected-sha "$candidate" --player "$player"
 ```
 
-每个 build 使用单独的 Editor 进程和显式目标。使用干净且已提交的工作树。先将同目标上一次的 `Artifacts/build/<target>/` 整体移至独立归档目录，再生成下一版。构建前后核对工作树，使用 Release/Mono、CleanBuildCache 和 StrictMode。构建信息通过 StreamingAssets 注入，记录 Git SHA、Assets/Packages/ProjectSettings 树摘要、Unity、URP 和目标。打包核对内外凭据、全文件清单与架构，macOS 只接受 arm64 可执行文件。ZIP 在仓库外含中文与空格的目录中解压核对，匹配系统加 `--validate-moved` 运行验证。Windows 真机使用对应 EXE 路径和相同命令，可用 `--expected-sha` 明确指定构建提交。ZIP、SHA-256、清单和验证输出在 `Artifacts/`。仓库内不含二进制成品。
+构建使用 Release、Mono、CleanBuildCache 和 StrictMode。默认构建目录需为空。保留旧构建时先完整移动其目录，或用 `--out` 选择新目录并将它传给打包器的 `--build-dir`。构建完成后记录整个 Player 清单、内外 build-info.json、架构、Unity 与 URP 版本。验证和采样会核对提交、输入摘要、目标、配置、完整负载和新运行 ID。日志、截图哈希、基准原始轮次均需属于本次运行。实窗验证在同一暂停 tick 捕获 1280×720 和 961×573 的最终 Water 合成。
 
-所有 F6 运行包、真实 Editor 和 Player PNG 尚待合法 Editor 运行。本机或 CI 的普通 Player 启动方式待生成包后分别是双击完整 FluidLab.app 或在完整 Windows 目录中运行 FluidLab.exe。
+`package --validate-moved` 在仓库外的中文空格目录解压并核对完整清单，以解压目录中的 Player 为工作目录实际启动。发布到本机 `Artifacts/packages/` 的内容含 ZIP、SHA-256、回执和移动验证证据。人工验收时另行解压完整 ZIP，Finder 双击其中的 `Player/FluidLab.app`。Windows 使用 `--target StandaloneWindows64`、`Player/FluidLab.exe` 和开发机上记录的同一完整 SHA，在 Windows x64 上运行验证与移动包测试。
+
+Unity 许可恢复后按原样导入、EditMode、PlayMode、Editor 截图、构建、Player 验证、移动包验证的顺序完成取证。性能结果单独记录，人工验收由 Graham 在已验证的 ZIP 上逐项填写。[人工验收清单](USER_ACCEPTANCE.md)

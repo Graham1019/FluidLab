@@ -1,6 +1,6 @@
 {
   "scope": "Clean Unity 6000.3.29f1 frozen-project import attempt, 2026-12-03 Asia/Shanghai",
-  "source_commit": "6591d6b56700f241b09093d46d2c5edc865ca88c",
+  "source_commit": "e5a8abc2018f1ac8540332c2e59ec85eb82809ce",
   "license_cli": {
     "command": "unity license status --json --non-interactive",
     "exit": 4,
@@ -10,21 +10,21 @@
     "licenseCount": 0
   },
   "editor_exit": 198,
-  "runId": "d7c83696d273403cbf1ee6da715f0775",
-  "log": "Artifacts/f61/frozen/unity-import/unity.log",
-  "log_sha256": "34c9942e0212eb3e9839f1f3fe634ca7186cc20a716bdc9af5e77ebd0274ac4e",
+  "runId": "bd2e2ecc1528465bbf63c223adb9a734",
+  "log": "Artifacts/f61/e5a8abc/unity-import/unity.log",
+  "log_sha256": "19fd7872461e3b333d4b88020a413531bc1efcb2a175ed024cdcb0372145e349",
   "diagnostic": "No valid Unity Editor license found. Please activate your license.",
   "before": {
-    "inputDigest": "044cc7e96d5ce1f4d5bc69dbd9285de084efb3a436372e312edd443b847c093a",
-    "sha": "6591d6b56700f241b09093d46d2c5edc865ca88c",
+    "inputDigest": "4922789f95b857ed7118e636e33ef5ebc43e91bfef38e24d8851016d51051bf7",
+    "sha": "e5a8abc2018f1ac8540332c2e59ec85eb82809ce",
     "status": [],
-    "workingInputDigest": "31861d8c1385f2a9c9257933a6d97d840584aea5051b3c0736c8dc62eb9ceaa6"
+    "workingInputDigest": "495b1efcdf0f7d20f2da1c664b221a5d276d4d20d6a2c65085f98c0b0af00a9b"
   },
   "after": {
-    "inputDigest": "044cc7e96d5ce1f4d5bc69dbd9285de084efb3a436372e312edd443b847c093a",
-    "sha": "6591d6b56700f241b09093d46d2c5edc865ca88c",
+    "inputDigest": "4922789f95b857ed7118e636e33ef5ebc43e91bfef38e24d8851016d51051bf7",
+    "sha": "e5a8abc2018f1ac8540332c2e59ec85eb82809ce",
     "status": [],
-    "workingInputDigest": "31861d8c1385f2a9c9257933a6d97d840584aea5051b3c0736c8dc62eb9ceaa6"
+    "workingInputDigest": "495b1efcdf0f7d20f2da1c664b221a5d276d4d20d6a2c65085f98c0b0af00a9b"
   },
   "unity_import": "BLOCKED",
   "editmode": "BLOCKED",

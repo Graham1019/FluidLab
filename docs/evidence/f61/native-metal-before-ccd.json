@@ -465,7 +465,7 @@
   "source_sha256": {
     "Assets/Resources/FluidLab/Simulation/Motion.compute": "e960c0b5ec06ce2baf06f01deac64933001c7aa2dcc8cd5a9f9294da4f15dc06"
   },
-  "harness_commit": "6591d6b56700f241b09093d46d2c5edc865ca88c",
+  "harness_commit": "e5a8abc2018f1ac8540332c2e59ec85eb82809ce",
   "harness_sha256": {
     "reference/fluid.py": "b611b4cb5ab75306e752799a89a02683007b7621534ae47d8c331f7234a0aba2",
     "tools/native_metal/ccd.py": "0e836e9172662274cbbe94e3a085ffdb0fce6cd55a054d76c0031bec696a5832",
@@ -473,5 +473,5 @@
     "tools/native_metal/dispatch.m": "ad076943ab2f9ae24e92af226ac8e4c8369ee218ac6190a94c53e48577a86916",
     "tools/native_metal/provenance.py": "d875136bca4ac73fd0371e8af1db26dc87dd6242e3997ae6c261dc9a8f37d7ba"
   },
-  "generated_utc": "2026-12-03T06:29:54.858716+00:00"
+  "generated_utc": "2026-12-03T06:36:37.601365+00:00"
 }

@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-03T06:29:52.135974+00:00",
+  "generated_utc": "2026-12-03T06:36:17.179228+00:00",
   "machine": "arm64",
   "python": "3.9.6",
   "results": {
@@ -122,7 +122,7 @@
     }
   },
   "scope": "A: standalone CPU double reference",
-  "source_commit": "6591d6b56700f241b09093d46d2c5edc865ca88c",
+  "source_commit": "e5a8abc2018f1ac8540332c2e59ec85eb82809ce",
   "source_sha256": {
     "reference/__init__.py": "f53cf2c14563203c27f47f41845267329817a8f6d086ee2d4d0614bf1302da4a",
     "reference/check.py": "62610af09a58f5fd26698804d0706cd30558f63b58ed22a779e7caeb73f08479",

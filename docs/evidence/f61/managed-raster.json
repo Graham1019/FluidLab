@@ -412,7 +412,7 @@
       "sha256": "2bd2deb4695521cc452d705bf4befe764777687955d319744551b15a5a879c84"
     }
   ],
-  "source_commit": "6591d6b56700f241b09093d46d2c5edc865ca88c",
+  "source_commit": "e5a8abc2018f1ac8540332c2e59ec85eb82809ce",
   "source_sha256": {
     "Assets/Resources/FluidLab/Bench.shader": "341685851496ccb3059d1c1b12c31661a7188fcc2785b48be7d858080be9b7a1",
     "Assets/Resources/FluidLab/Rendering/ProbePlate.shader": "61044ca4cdb93037608ba56139a8d5e3f2913b738557df78281f6323595d5e82",
@@ -424,5 +424,5 @@
     "tools/shader_check/dxc_stage.cpp": "7ff15ff6778eb7ea4d8d9714be066bd337112ee6f963c73090ca9934e9565fd0",
     "tools/shader_check/raster.py": "091c1fa9d0a19c38b6c7defa9f3dd0f77bf72d1a70c1540f08f61a26c791fd63"
   },
-  "generated_utc": "2026-12-03T06:29:47.574357+00:00"
+  "generated_utc": "2026-12-03T06:36:29.000117+00:00"
 }

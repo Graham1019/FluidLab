@@ -21,7 +21,7 @@
       "NeighborMatrix": "e9af9d9c51c5eb336aa5a22a1769f287d0b6f235a600521960c406321b4ca937",
       "DensityLambda": "bfe9c86168d6e5af494832b98354b9148a578a819440c8ec35c430a68a6874ef",
       "ComputeDelta": "ac84c56629bda516d6f3ded119f0b060f22131d44208c5762b65c0f4e85c527c",
-      "Predict": "67ac9f4525a5fa72bb316431b3f977fd95489654bf56e69416b7afadff14c9fe"
+      "Predict": "01c810a548a6bc02aeefc04bfc0f808f3370702739e1d2135d275b977200b452"
     }
   },
   "glslang": "Glslang Version: 11:16.6.0",
@@ -103,17 +103,17 @@
       }
     }
   },
-  "source_commit": "6591d6b56700f241b09093d46d2c5edc865ca88c",
+  "source_commit": "e5a8abc2018f1ac8540332c2e59ec85eb82809ce",
   "source_sha256": {
     "Assets/Resources/FluidLab/Simulation/Constraints.compute": "a5284b3e02da57478ff0bf942e10d85ee972c7ab6e932edf0199a7f59c2b0fb6",
     "Assets/Resources/FluidLab/Simulation/Coordinates.hlsl": "8a9f7dcd8948482e27e9ac34c7ce9b248e75b89cb26630064337468c4c3fe573",
     "Assets/Resources/FluidLab/Simulation/Grid.compute": "e9c092fcebe723c5f809a016de44024d1c16b255cd3347c7efe29e6b7d4c0328",
-    "Assets/Resources/FluidLab/Simulation/Motion.compute": "2a7378607e1839fcc1620136550fd1a2a5c87adbcea266154a0bff49fd41bf20",
+    "Assets/Resources/FluidLab/Simulation/Motion.compute": "9a0e526f841545e28d2ab00291f6de1019ba58a02491efe9e8114c63ea36ecb7",
     "Assets/Resources/FluidLab/Simulation/Probe.compute": "22f29258ffd175d6d07f64480a0fb27aaa586232356cef363e2690c8a85de898",
     "Assets/Resources/FluidLab/Simulation/ReferenceFixture.json": "6816c8497189fbb8b5ac3435dff39a755e034d1e1413437a15ce848cf501a29c",
     "tools/native_metal/check.py": "0f6e51e88d0519bdfa2b61ae5b901afdd34b8ae8f7f6abccd16ecd806dc64736",
     "tools/native_metal/dispatch.m": "ad076943ab2f9ae24e92af226ac8e4c8369ee218ac6190a94c53e48577a86916",
     "tools/native_metal/provenance.py": "d875136bca4ac73fd0371e8af1db26dc87dd6242e3997ae6c261dc9a8f37d7ba"
   },
-  "generated_utc": "2026-12-03T06:29:56.404609+00:00"
+  "generated_utc": "2026-12-03T06:36:42.242893+00:00"
 }

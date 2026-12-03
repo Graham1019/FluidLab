@@ -116,3 +116,11 @@ Burst 在应用旁产生 `FluidLab_BurstDebugInformation_DoNotShip`。启动器�
 | Dam Break · Water | Stir · Water | Inspect · Particles |
 | --- | --- | --- |
 | ![Dam Break](evidence/f62/editor/DamBreak-Water.png) | ![Stir](evidence/f62/editor/Stir-Water.png) | ![Inspect](evidence/f62/editor/Inspect-Particles.png) |
+
+## 完整 Mac 验证与验收包
+
+提交 `1025252b266f6bdc55a60d84d65c9e5c7b8f54fb` 首次完成全流程。Unity 工程的 inputDigest 为 `fa2e56608021e9065027152c7596a9581bfff18f488b4ba536d9da3e69d8f35d`。两次连续导入和两次完整工程普通初始化均退出 0，逐文件输入快照前后一致。EditMode 通过 4/4，PlayMode 通过 3/3，其中包含 32K 贴底切盒的真实 GPU 回归。[逐作业回执与指纹](evidence/f62/qualification.json)
+
+Editor 为三个预设取得 11 张 Game Camera 图像。Editor、仓内 Player、解压移动后的 Player 各自通过 9 个 Water 用例。前景遮挡处厚度为 0 m，单层为 2 m，重叠为 4 m，截断为 1.00000024 m。关闭遮挡的对照被断言拒绝。两个 Player 各取得 14 张证据图，均在暂停 tick 1 由 1280×720 精确变为 961×573。两次正式启动前后，FluidLab 的持久 Retina 偏好读数一致。较早的诊断探针曾写入该应用的显式偏好，清理后恢复原先观察到的 2× 效果。探针前该键是否显式存在未留档。[运行目录](../Artifacts/f62/1025252b266f/) · [诊断恢复记录](../Artifacts/f62/2f66fb3c3b7b/validate-1x-experiment/restore.json)
+
+该提交的 arm64 Metal Release ZIP 为 `FluidLab-StandaloneOSX-1025252b266f-577f8201d94e.zip`，28,206,565 字节，SHA-256 为 `577f8201d94e1e80b279d5a1bb553f7e9f122bf0612be01d9984792991b27394`。核验了 192 个交付条目；从仓库外的“移动 验证”目录运行退出 0。R2 独立复核确认原有三项 P2 和两项 P3 已处理，并重算了两次 Player 回执所覆盖的 40 份文件。每个后续候选均以自身 SHA 标识构建和收据。交付的最终 SHA 与 ZIP 摘要见 Draft PR 顶部，十二项人工验收由 Graham 执行。[验收指南](USER_ACCEPTANCE.md) · [Draft PR #1](https://github.com/Graham1019/FluidLab/pull/1)

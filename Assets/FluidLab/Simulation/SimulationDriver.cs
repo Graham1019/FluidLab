@@ -98,18 +98,26 @@ namespace FluidLab
         {
             if (!Enum.IsDefined(typeof(ObstacleShape), shape)) throw new ArgumentOutOfRangeException(nameof(shape));
             Shape = shape;
-            SetObstacleTarget(ObstacleTarget);
+            // The new collider exists immediately, even when paused. Only repair the
+            // center's wall clearance here; the drag target still advances in StepOnce.
+            ObstaclePosition = ClampObstacleCenter(ObstaclePosition);
+            ObstacleTarget = ClampObstacleCenter(ObstacleTarget);
         }
 
         public void SetObstacleTarget(Vector3 target)
         {
             if (!float.IsFinite(target.x) || !float.IsFinite(target.y) || !float.IsFinite(target.z)) return;
+            ObstacleTarget = ClampObstacleCenter(target);
+        }
+
+        Vector3 ClampObstacleCenter(Vector3 center)
+        {
             // Leave enough room for the projected surface particle between the obstacle and each wall.
             Vector3 extent = Shape == ObstacleShape.Box ? ObstacleHalfSize : Vector3.one * ObstacleRadius;
             Vector3 margin = extent + Vector3.one * (2 * Radius + .001f);
             Vector3 low = TankMin + margin, high = TankMax - margin;
             if (Preset == LabPreset.DamBreak) low.x = Mathf.Max(low.x, GateX + GateHalfWidth + margin.x);
-            ObstacleTarget = Vector3.Min(high, Vector3.Max(low, target));
+            return Vector3.Min(high, Vector3.Max(low, center));
         }
 
         void Update()

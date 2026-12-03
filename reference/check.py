@@ -110,6 +110,37 @@ class ObstacleContact(unittest.TestCase):
     def assertPoint(self, actual, expected):
         self.assertLess(math.dist(actual, expected), 1e-12, (actual, expected))
 
+    def test_floor_sphere_to_box_clearance(self):
+        samples = {}
+        for count in (4096, 16384, 32768):
+            spacing = .06 * (4096 / count) ** (1 / 3)
+            radius = .45 * spacing
+            floor = (0., LOW[1] + radius, 0.)
+            box_half = tuple(value + radius for value in (.18, .21, .17))
+            sphere_y = LOW[1] + .18 + 2 * radius + .001
+            box_y = LOW[1] + .21 + 2 * radius + .001
+
+            def tick(start_y):
+                point = floor
+                penetration = []
+                y = start_y
+                for _ in range(2):
+                    next_y = min(box_y, y + .25 * spacing)
+                    point = container(sweep_box(point, point, (0., y, 0.), (0., next_y, 0.), box_half), radius)
+                    self.assertPoint(point, floor)
+                    penetration.append(max(0., point[1] - (next_y - box_half[1])))
+                    y = next_y
+                return penetration
+
+            # Target-only clamping leaves an overlap after the solver's final wall projection.
+            old = tick(sphere_y)
+            fixed = tick(box_y)
+            self.assertGreater(old[0], 0.)
+            self.assertEqual(fixed, [0., 0.])
+            samples[str(count)] = {"target_only_penetration_m": old, "repaired_center_penetration_m": fixed}
+        self.assertAlmostEqual(samples["32768"]["target_only_penetration_m"][-1], .014, places=12)
+        RESULTS["floor_shape_switch"] = samples
+
     def test_fast_sweep_both_faces_and_particle_radius(self):
         for sweep, expanded in self.shapes:
             for side in (-1, 1):

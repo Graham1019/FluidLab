@@ -91,4 +91,18 @@
 
 两轮 32K 共用相同调度、14 个源文件指纹、host 二进制和 11 个 kernel 的 MSL 指纹。每轮均在末 30 tick 新增最多限幅。复跑的采样最大正压缩超过 100%，末次 P95 为 6.197%。报告只保留限幅计数和采样时刻的最大值，没有两者对应的粒子 ID，也没有采样间的瞬时峰值。聚合数据无法确定高压粒子是否反复触发限幅。对照 F6.1，同一 32K 调度与 host/MSL 指纹一致；此次范围内唯一改变的 C# 源文件控制交互拖动，原生固定球体调度运行在独立 host 中。这里报告的是数值正确性抽查，Player 帧时间须由独立性能作业给出。[分段计算及逐份报告哈希](evidence/f62/dam-checkpoint-summary.json) · [F6.1 32K 记录](evidence/f61/native-metal-dam32768.json)
 
-最终候选的 Unity 测试、实际画面、Player、移动包与人工验收状态由主集成根据各自回执更新。十二项人工验收由 Graham 逐项执行。[人工验收清单](USER_ACCEPTANCE.md)
+## 首次相机和构建取证
+
+在 `13fc799` 上，两次完整 Editor 截图入口均退出 1。Unity Search 注册的延迟回调在进入 Play Mode 后才执行，无法为新检出创建本地索引，随后访问空列表。提交 `11534a9` 将进入 Play Mode 安排在已注册的启动回调之后。Unity 自行生成 `UserSettings/Search.index`，原有验证协程的错误捕获继续生效。修复后的 Editor 取得 11 张 640×480 的实际 Game Camera PNG。遮挡、厚度、法线、深度写回和缩放探针的 9 个用例全部通过。[两次原始失败](../Artifacts/f62/13fc7996fa42/) · [修复后的 Editor 证据](../Artifacts/f62/11534a92577b/editor-images/)
+
+同一提交的首次严格构建产生 arm64 应用，Unity 退出 0，冻结门禁记录以下 5 项差异。该目录保留原始应用、构建日志、前后摘要及补丁，供比较。启动器在签发构建清单前停止。提交 `85251f6` 单独接收以下设置。[首次构建目录](../Artifacts/f62/11534a92577b/build/)
+
+| 文件 | 归类与处置 |
+| --- | --- |
+| `DefaultVolumeProfile.asset` | A。URP 的构建预处理为原空 profile 补齐 19 个默认组件和 121 个 override 参数。场景 Camera 的后处理开关为 0。 |
+| `PC_RPAsset.asset` | B。17 个预过滤字段由目标 Renderer 和 Release stripping 重新计算。构建器保留了 Water 全部七个 pass 的顶点和片元变体。 |
+| `UniversalRenderPipelineGlobalSettings.asset` | B。构建时填充 runtime settings 表，14 个 RID 均引用已有设置。 |
+| `ProjectSettings.asset` | B。写出 Standalone 静态合批开、动态合批关。场景对象 static flags 为 0。 |
+| `UnityConnectSettings.asset` | A/B。引擎补齐 Dashboard 地址和 Insights 字段，迁移关闭的诊断开关。项目未链接云账号，分析和诊断仍关闭。 |
+
+Burst 在应用旁产生 `FluidLab_BurstDebugInformation_DoNotShip`。启动器将这份符号表保留在构建证据目录，交付清单覆盖实际 Player。十二项人工验收由 Graham 在已认证的 ZIP 上执行。[人工验收清单](USER_ACCEPTANCE.md)

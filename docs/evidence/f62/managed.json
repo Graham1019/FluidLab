@@ -48,10 +48,10 @@
       }
     ]
   },
-  "source_commit": "e0ce8c996a97dee953fb7c81e6c86923e993b5e8",
+  "source_commit": "11534a92577b098ce428c413f5120590f113eb10",
   "source_sha256": {
     "Assets/FluidLab/Editor/FluidLab.Editor.asmdef": "885180e671b9f5af44182c56a569c70c1f13d0817d78f2b7a180b4c52f66a898",
-    "Assets/FluidLab/Editor/LabProject.cs": "9edf0ad75c587df63eecbc658bdf9b16906bcb37d5a8992e4170650cbaa2106a",
+    "Assets/FluidLab/Editor/LabProject.cs": "2f6b909dcf3356af8b7de453005785a1e14bc64e5ad5219efd5e07e3186dfb7c",
     "Assets/FluidLab/FluidLab.Runtime.asmdef": "6226591ca708ace09950c49c72ed853c94dfc515d548eeeac700e1e9a7b2ceea",
     "Assets/FluidLab/Lab/FluidBenchmark.cs": "8795548605cd03caa1e3d9ec978f8d996fa42d6f548b21917bac9667ee424e14",
     "Assets/FluidLab/Lab/LabController.cs": "109ea9d865f3e9d73e13a8f21db8ad8d54c1db645e1a27af7866bc06ea09d99c",
@@ -74,5 +74,5 @@
     "tools/check_managed.py": "8c4deb8b6340555622b60972e8acc8cb50aacb3d490d8d01bc5eea63f4fa5739",
     "tools/native_metal/provenance.py": "d875136bca4ac73fd0371e8af1db26dc87dd6242e3997ae6c261dc9a8f37d7ba"
   },
-  "generated_utc": "2026-12-03T08:31:44.018820+00:00"
+  "generated_utc": "2026-12-03T08:39:54.585509+00:00"
 }

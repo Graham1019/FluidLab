@@ -306,6 +306,10 @@ def main():
         if args.job == "build":
             if subprocess.check_output(["git","status","--porcelain","--untracked-files=all"],cwd=ROOT).strip():
                 raise SystemExit("Unity changed project inputs during the build. Review, commit and rebuild before packaging.")
+            # Burst places its symbol map next to the app. Keep it with the build evidence.
+            symbols = output / "Player" / "FluidLab_BurstDebugInformation_DoNotShip"
+            if symbols.is_dir():
+                symbols.rename(output / symbols.name)
             subprocess.run([sys.executable, str(ROOT/"tools/package_player.py"), "stamp", "--target", args.target,
                             "--build-dir", str(output), "--expected-sha", env["FLUIDLAB_SHA"]], check=True)
         if args.job in ("edit-tests", "play-tests"):

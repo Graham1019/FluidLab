@@ -2,7 +2,7 @@
 
 ## 冻结工程与首次导入
 
-使用 Unity 6000.3.29f1、URP 17.3.0 和 Python 3.9 或更新版本。macOS 默认 Editor 位于 `/Applications/Unity/Hub/Editor/6000.3.29f1/Unity.app/Contents/MacOS/Unity`，其他位置用 `--editor` 或 `UNITY_EDITOR` 指定。2026-12-03 本机官方 CLI 报告未激活许可，干净副本的 Editor 在项目导入前退出 198。Graham 在 Unity Hub 激活适用许可后，从干净的功能分支检出开始。
+使用 Unity 6000.3.29f1、URP 17.3.0 和 Python 3.9 或更新版本。macOS 默认 Editor 位于 `/Applications/Unity/Hub/Editor/6000.3.29f1/Unity.app/Contents/MacOS/Unity`，其他位置用 `--editor` 或 `UNITY_EDITOR` 指定。本机 Unity Personal 已激活。首次原样导入和后续测试触发的迁移见 [F6.2 导入审查](F62_IMPORT.md)。从干净的功能分支检出开始。
 
 ```sh
 git rev-parse HEAD
@@ -36,7 +36,7 @@ python3 tools/run.py play-tests
 python3 tools/run.py editor-images
 ```
 
-源码指纹校验需要包含原始 Review 和生成提交的 Git 历史。EditMode 要求命名的场景、管线和两次初始化输入一致性三个测试通过。PlayMode 使用真实计算设备并读回。Editor 图片取自实际 Game Camera。离线光栅检查命令为 `python3 tools/shader_check/raster.py --editor <Unity.app> --dxc-headers <v1.8.2505.1头文件目录>`；Windows SDK 的 Compute 编译使用 `python tools/shader_check/d3d11.py --report d3d11-compute.json`。独立 M5 Pro 夹具、三档溃坝及长程命令见 [Metal 验证](../tools/native_metal/README.md)。
+源码指纹校验需要包含原始 Review 和生成提交的 Git 历史。EditMode 检查场景、管线、两次初始化的输入一致性以及 Water Normals 着色器的两个编译阶段。PlayMode 使用真实计算设备读取 typed buffer、数值夹具、长程样本和 32K 贴底切盒结果。Editor 图片取自实际 Game Camera。离线光栅检查命令为 `python3 tools/shader_check/raster.py --editor <Unity.app> --dxc-headers <v1.8.2505.1头文件目录>`；Windows SDK 的 Compute 编译使用 `python tools/shader_check/d3d11.py --report d3d11-compute.json`。独立 M5 Pro 夹具、三档溃坝及长程命令见 [Metal 验证](../tools/native_metal/README.md)。
 
 ## Release Player
 
@@ -55,4 +55,4 @@ python3 tools/benchmark.py --target StandaloneOSX --expected-sha "$candidate" --
 
 `package --validate-moved` 在仓库外的中文空格目录解压并核对完整清单，以解压目录中的 Player 为工作目录实际启动。发布到本机 `Artifacts/packages/` 的内容含 ZIP、SHA-256、回执和移动验证证据。人工验收时另行解压完整 ZIP，Finder 双击其中的 `Player/FluidLab.app`。Windows 使用 `--target StandaloneWindows64`、`Player/FluidLab.exe` 和开发机上记录的同一完整 SHA，在 Windows x64 上运行验证与移动包测试。
 
-Unity 许可恢复后按原样导入、EditMode、PlayMode、Editor 截图、构建、Player 验证、移动包验证的顺序完成取证。性能结果单独记录，人工验收由 Graham 在已验证的 ZIP 上逐项填写。[人工验收清单](USER_ACCEPTANCE.md)
+验收顺序为两次原样导入、EditMode、PlayMode、Editor 截图、构建、Player 验证、移动包验证。三个预设的图形验收使用 4K；性能实验另行测量三个档位。性能结果单独记录，人工验收由 Graham 在已验证的 ZIP 上逐项填写。[人工验收清单](USER_ACCEPTANCE.md)

@@ -218,6 +218,7 @@ def main():
         else:
             shutil.copytree(folder/"Player", staged/"Player", symlinks=True)
         copy_licenses(staged, expected)
+        (staged / "USER_ACCEPTANCE.md").write_bytes(git("show", expected + ":docs/USER_ACCEPTANCE.md"))
         shutil.copy2(folder/"build-info.json", staged/"build-info.json")
         shutil.copy2(receipt, staged/"build-content.json")
         items = inventory(staged, args.target)

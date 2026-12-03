@@ -2,11 +2,11 @@
 
 一个可开闸、拖动球或盒并查看水体内部数据的三维 GPU 流体实验室。C# 调度有界均匀网格与 HLSL Position Based Fluids，URP Render Graph 合成屏幕空间水面。主目标为 macOS arm64 Metal，副目标为 Windows x64 D3D11。
 
-**当前交付**　F6.1 已修复首轮 Review 的恢复、凭据、碰撞、移动目录、缩放取图和证据校验问题。独立 CPU 参考通过 21 项，Apple M5 Pro 原生 Metal 验证覆盖三档粒子和 28 个球盒定向用例。Unity Editor 缺少激活许可，Editor/Player 画面、运行包及帧时间待验证。默认 4,096 用于首轮验收。
+**当前交付**　F6.2 已在 Apple M5 Pro 上完成首次 Unity 导入审查和 R2 修复。完整的导入、真实运行资格和候选包状态见 [本轮记录](docs/F62_IMPORT.md)。默认人工验收使用 4,096 粒子。
 
 ## 启动与操作
 
-激活 Unity Hub 中的适用许可后，在本仓库运行以下命令，打开 `Assets/FluidLab/Scenes/FluidLab.unity` 并按 Play。
+在已激活 Unity Personal 的 Mac 上，从干净的功能分支检出运行以下命令，打开 `Assets/FluidLab/Scenes/FluidLab.unity` 并按 Play。
 
 ```sh
 python3 tools/run.py import

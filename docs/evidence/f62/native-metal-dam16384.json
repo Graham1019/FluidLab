@@ -1,0 +1,221 @@
+{
+  "scope": "Native Metal compute schedule. Correctness checkpoints, without Unity, drawing or frame timing.",
+  "os": "macOS-26.7.3-arm64-arm-64bit",
+  "device": {
+    "api": "Metal",
+    "dispatches": 10330,
+    "device": "Apple M5 Pro",
+    "unified_memory": true,
+    "command_buffer": "completed",
+    "registry_id": 4294968609,
+    "process_exit": 0,
+    "host_sha256": "6d9891c394cabcb7100bd4786ac0f3e325ea30c10fe16682319959e0b17bbc2a",
+    "msl_sha256": {
+      "Clear": "4d7e1f50c5ccc27a1d06a84e6b3dc728f24c5e67552f3f266b6c179031ac37fc",
+      "Count": "cb3ad1bda833db81d3629f8df43d16e718fd25a29e9d45ce6a1bdf08c61659b3",
+      "ScanBlock": "1df4cd65ab1038584e35262a6e180238cdedd183d7d8310c977f3d41779fdc82",
+      "AddBases": "7d7ac376b04d6e4590da8fe2a0acd53512a5fff3e5699b10d1b87a5e9db09cfe",
+      "CloseOffsets": "45700bc78310270c5d607822e0ca712d1b30444c96f405157cbed29333ca451a",
+      "Scatter": "c5bf508d9f2c7c8c1c98bdd6b75136b3261656cf885c6a1120f7337fe3fdee4f",
+      "DensityLambda": "bfe9c86168d6e5af494832b98354b9148a578a819440c8ec35c430a68a6874ef",
+      "Predict": "01c810a548a6bc02aeefc04bfc0f808f3370702739e1d2135d275b977200b452",
+      "ComputeDelta": "ac84c56629bda516d6f3ded119f0b060f22131d44208c5762b65c0f4e85c527c",
+      "ApplyCorrection": "bb32a1537e94004b18b34d6cac8c3f1a80db42f0c5903482863d44bd50bc2f6a",
+      "CommitVelocity": "46063c5c105c580babefe34da2fa40a9e1d476b37060148e722cef1e5cb1e732"
+    }
+  },
+  "configuration": {
+    "ticks": 120,
+    "count": 16384,
+    "opening_after_tick": 30,
+    "dt_tick": 0.016666666666666666,
+    "dt_substep": 0.008333333767950535,
+    "substeps": 2,
+    "iterations": 3,
+    "radius": 0.017008932307362556,
+    "h": 0.07559525966644287,
+    "grid_dims": [
+      43,
+      24,
+      22
+    ]
+  },
+  "samples": [
+    {
+      "tick": 0,
+      "bounds_min": [
+        -1.5,
+        0.017008932307362556,
+        -0.4535715579986572
+      ],
+      "bounds_max": [
+        -0.5928568840026855,
+        0.9997473359107971,
+        0.4535715579986572
+      ],
+      "min_clearance_to_sphere": 1.0159876311857035,
+      "sphere_penetrations": 0,
+      "closed_gate_violations": 0,
+      "particles_downstream_of_sphere": 0,
+      "previously_downstream_now_upstream": 0,
+      "particles_at_sphere_contact": 0,
+      "max_speed": 0.0,
+      "particles_beyond_gate": 0,
+      "mean_positive_compression": 1.8212449504062533e-07,
+      "p95_positive_compression": 1.5497207641601562e-06,
+      "max_positive_compression": 1.6689300537109375e-06,
+      "events": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "tick": 30,
+      "bounds_min": [
+        -1.582991123199463,
+        0.017008932307362556,
+        -0.7829910516738892
+      ],
+      "bounds_max": [
+        -0.1720089316368103,
+        1.165076732635498,
+        0.7829910516738892
+      ],
+      "min_clearance_to_sphere": 0.5955322224812745,
+      "sphere_penetrations": 0,
+      "closed_gate_violations": 0,
+      "particles_downstream_of_sphere": 0,
+      "previously_downstream_now_upstream": 0,
+      "particles_at_sphere_contact": 0,
+      "max_speed": 5.673174459454207,
+      "particles_beyond_gate": 0,
+      "mean_positive_compression": 0.019164210883900523,
+      "p95_positive_compression": 0.07282614707946777,
+      "max_positive_compression": 0.19295144081115723,
+      "events": [
+        0,
+        0,
+        0,
+        120
+      ]
+    },
+    {
+      "tick": 60,
+      "bounds_min": [
+        -1.582991123199463,
+        0.017008932307362556,
+        -0.7829910516738892
+      ],
+      "bounds_max": [
+        0.8158861994743347,
+        1.689395546913147,
+        0.7829910516738892
+      ],
+      "min_clearance_to_sphere": 0.08680751123057573,
+      "sphere_penetrations": 0,
+      "closed_gate_violations": 0,
+      "particles_downstream_of_sphere": 0,
+      "previously_downstream_now_upstream": 0,
+      "particles_at_sphere_contact": 0,
+      "max_speed": 4.048997775011947,
+      "particles_beyond_gate": 2850,
+      "mean_positive_compression": 0.015207138392725028,
+      "p95_positive_compression": 0.06433725357055664,
+      "max_positive_compression": 0.18545973300933838,
+      "events": [
+        0,
+        0,
+        0,
+        122
+      ]
+    },
+    {
+      "tick": 90,
+      "bounds_min": [
+        -1.582991123199463,
+        0.017008932307362556,
+        -0.7829910516738892
+      ],
+      "bounds_max": [
+        1.582991123199463,
+        0.321866512298584,
+        0.7829910516738892
+      ],
+      "min_clearance_to_sphere": 0.0021212282026203955,
+      "sphere_penetrations": 0,
+      "closed_gate_violations": 0,
+      "particles_downstream_of_sphere": 2866,
+      "previously_downstream_now_upstream": 0,
+      "particles_at_sphere_contact": 0,
+      "max_speed": 9.24783762243529,
+      "particles_beyond_gate": 6102,
+      "mean_positive_compression": 0.012326390075031668,
+      "p95_positive_compression": 0.05252206325531006,
+      "max_positive_compression": 0.17274081707000732,
+      "events": [
+        0,
+        0,
+        0,
+        176
+      ]
+    },
+    {
+      "tick": 120,
+      "bounds_min": [
+        -1.582991123199463,
+        0.017008932307362556,
+        -0.7829910516738892
+      ],
+      "bounds_max": [
+        1.582991123199463,
+        0.37477290630340576,
+        0.7829910516738892
+      ],
+      "min_clearance_to_sphere": 0.025723618794866177,
+      "sphere_penetrations": 0,
+      "closed_gate_violations": 0,
+      "particles_downstream_of_sphere": 5301,
+      "previously_downstream_now_upstream": 0,
+      "particles_at_sphere_contact": 0,
+      "max_speed": 3.309166959547243,
+      "particles_beyond_gate": 8601,
+      "mean_positive_compression": 0.01202709094650345,
+      "p95_positive_compression": 0.04986166954040527,
+      "max_positive_compression": 0.1640688180923462,
+      "events": [
+        0,
+        0,
+        0,
+        186
+      ]
+    }
+  ],
+  "assertion_failures": [],
+  "validation_exit": 0,
+  "event_order": [
+    "invalid grid inputs",
+    "invalid projected positions",
+    "scatter errors",
+    "correction cap"
+  ],
+  "source_commit": "0a2db3a46523334e0c8b2638e5936c9be352dc01",
+  "source_sha256": {
+    "Assets/FluidLab/Simulation/FluidParameters.cs": "6c461ce53ef2393a43ee3918e83bbf21c3ac8bd9a17dce76a25e6af7d5feed37",
+    "Assets/FluidLab/Simulation/GpuGrid.cs": "7fc7e654562f4a5bdaedb35b6b5dc0a8d021101fab8beafa59cfd55d81460b29",
+    "Assets/FluidLab/Simulation/ParticleSystemGpu.cs": "dcaf7d236cf34c6582c33e781c81c480d592226d3f19e7b8bee9eb118b85ba54",
+    "Assets/FluidLab/Simulation/SimulationDriver.cs": "bffc126928d743b4e05b40248fd6f5e4a2dcb718b5395fb532cde22d36a16572",
+    "Assets/Resources/FluidLab/Simulation/Constraints.compute": "a5284b3e02da57478ff0bf942e10d85ee972c7ab6e932edf0199a7f59c2b0fb6",
+    "Assets/Resources/FluidLab/Simulation/Coordinates.hlsl": "8a9f7dcd8948482e27e9ac34c7ce9b248e75b89cb26630064337468c4c3fe573",
+    "Assets/Resources/FluidLab/Simulation/Grid.compute": "e9c092fcebe723c5f809a016de44024d1c16b255cd3347c7efe29e6b7d4c0328",
+    "Assets/Resources/FluidLab/Simulation/Motion.compute": "9a0e526f841545e28d2ab00291f6de1019ba58a02491efe9e8114c63ea36ecb7",
+    "Assets/Resources/FluidLab/Simulation/Probe.compute": "22f29258ffd175d6d07f64480a0fb27aaa586232356cef363e2690c8a85de898",
+    "tools/native_metal/check.py": "0f6e51e88d0519bdfa2b61ae5b901afdd34b8ae8f7f6abccd16ecd806dc64736",
+    "tools/native_metal/dam.py": "87ea89e562c9ea8d430210ef71d3d7a5eec69811a5d5d24988665720ea418ddb",
+    "tools/native_metal/dam_metrics.py": "916c446ccd3ee755a3c0388615a8b114330259b3d6a045c37aa9cf9ee4d7e3f9",
+    "tools/native_metal/dispatch.m": "ad076943ab2f9ae24e92af226ac8e4c8369ee218ac6190a94c53e48577a86916",
+    "tools/native_metal/provenance.py": "d875136bca4ac73fd0371e8af1db26dc87dd6242e3997ae6c261dc9a8f37d7ba"
+  },
+  "generated_utc": "2026-12-03T08:31:21.674775+00:00"
+}

@@ -117,11 +117,15 @@ def result_contract(name, report, archive=None):
     if name in ("managed", "managed-raster"):
         compiler_results(name, report, archive)
     elif name == "reference-mac":
-        require(report.get("system") == "Darwin" and report.get("test_cases", 0) >= 21, "Missing CPU run or tests")
+        require(report.get("system") == "Darwin" and report.get("test_cases", 0) >= 22, "Missing CPU run or tests")
         checked_measurements(report.get("results"), archive["results"], "CPU")
         sweep = report["results"].get("obstacle_sweep", {})
         require(sweep.get("corrected_forward_x_m", 0) < 0 < sweep.get("corrected_reverse_x_m", 0),
                 "Missing bidirectional CPU crossing results")
+        switching = report["results"]["floor_shape_switch"]
+        require(all(switching[str(n)]["repaired_center_penetration_m"] == [0, 0] for n in (4096, 16384, 32768))
+                and math.isclose(switching["32768"]["target_only_penetration_m"][1], .014),
+                "Missing floor shape-switch regression")
     elif name == "native-metal-compute":
         checked_measurements(report.get("results"), archive["results"], "native Compute")
         results = report["results"]
@@ -218,7 +222,8 @@ def check():
         archive[name] = json.loads(path.read_text(encoding="utf-8"))
     reports = {}
     for name, required in scopes().items():
-        report = fingerprints(EVIDENCE / "f61" / (name + ".json"), required)
+        generation = "f62" if name in (*DAM, "managed", "managed-raster", "reference-mac") else "f61"
+        report = fingerprints(EVIDENCE / generation / (name + ".json"), required)
         reports[name] = report
         if name in DAM:
             completed_device(report, GRID_KERNELS | PBF_KERNELS | MOTION_KERNELS)
@@ -228,4 +233,4 @@ def check():
             require(report.get("validation_exit") == 0 and report.get("assertion_failures") == [], f"{name}: failed validation")
         result_contract(name, report, archive.get(name))
     historical_comparison(reports["native-metal-ccd"])
-    print("Passed required F6.1 result contracts, source scopes, generating commits and before/after evidence")
+    print("Passed required result contracts, source scopes, generating commits and before/after evidence")

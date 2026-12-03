@@ -1,0 +1,56 @@
+{
+  "actual_cpu_measurements": {
+    "floor_shape_switch": {
+      "16384": {
+        "repaired_center_penetration_m": [
+          0.0,
+          0.0
+        ],
+        "target_only_penetration_m": [
+          0.019550592125788437,
+          0.01010118425157688
+        ]
+      },
+      "32768": {
+        "repaired_center_penetration_m": [
+          0.0,
+          0.0
+        ],
+        "target_only_penetration_m": [
+          0.021500000000000005,
+          0.014
+        ]
+      },
+      "4096": {
+        "repaired_center_penetration_m": [
+          0.0,
+          0.0
+        ],
+        "target_only_penetration_m": [
+          0.013999999999999988,
+          0.0
+        ]
+      }
+    }
+  },
+  "baseline_implementation_sha256": {
+    "Assets/FluidLab/Simulation/FluidParameters.cs": "6c461ce53ef2393a43ee3918e83bbf21c3ac8bd9a17dce76a25e6af7d5feed37",
+    "Assets/FluidLab/Simulation/SimulationDriver.cs": "097c0b099d4867f108d7d75a3971a03b5e7990e1b2227962db04fedf23caa180",
+    "Assets/Resources/FluidLab/Simulation/Motion.compute": "9a0e526f841545e28d2ab00291f6de1019ba58a02491efe9e8114c63ea36ecb7"
+  },
+  "baseline_policy_source": "847f0f396f1116dc218dd338e81233ee9166c69a",
+  "fixed_policy_source": "0a2db3a46523334e0c8b2638e5936c9be352dc01",
+  "generated_utc": "2026-12-03T08:31:10.491460+00:00",
+  "replay": "python3 -m unittest reference.check.ObstacleContact.test_floor_sphere_to_box_clearance -v",
+  "runtime_test": "FluidLab.Tests.ComputeTests.SwitchingFloorSphereToBoxKeepsParticleClear",
+  "scope": "Independent double-precision reproduction of the published pre-fix center policy and revised center policy. Isolated floor particle with zero free motion, swept expanded box then tank projection, two substeps. These measurements are from the CPU oracle. The pre-fix runtime was not executed here.",
+  "source_commit": "0a2db3a46523334e0c8b2638e5936c9be352dc01",
+  "source_sha256": {
+    "Assets/FluidLab/Simulation/FluidParameters.cs": "6c461ce53ef2393a43ee3918e83bbf21c3ac8bd9a17dce76a25e6af7d5feed37",
+    "Assets/FluidLab/Simulation/SimulationDriver.cs": "bffc126928d743b4e05b40248fd6f5e4a2dcb718b5395fb532cde22d36a16572",
+    "Assets/Resources/FluidLab/Simulation/Motion.compute": "9a0e526f841545e28d2ab00291f6de1019ba58a02491efe9e8114c63ea36ecb7",
+    "reference/check.py": "fa37ab122a8b947fc38d4aed280541d6ee98e3051cb746b9c47cc099919f0900",
+    "reference/fluid.py": "b611b4cb5ab75306e752799a89a02683007b7621534ae47d8c331f7234a0aba2"
+  },
+  "unit": "meters of floor particle-center intrusion into expanded box after substeps 1 and 2"
+}

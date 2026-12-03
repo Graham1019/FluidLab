@@ -1,0 +1,289 @@
+{
+  "source": "847f0f396f1116dc218dd338e81233ee9166c69a",
+  "firstRun": "Artifacts/import/StandaloneOSX/run-1796285944206699000",
+  "runId": "ae829be62d004519ac79a130e8f6d16d",
+  "editorExit": 0,
+  "frozenGate": "failed",
+  "inputsBefore": {
+    "inputDigest": "4922789f95b857ed7118e636e33ef5ebc43e91bfef38e24d8851016d51051bf7",
+    "sha": "847f0f396f1116dc218dd338e81233ee9166c69a",
+    "status": [],
+    "workingInputDigest": "495b1efcdf0f7d20f2da1c664b221a5d276d4d20d6a2c65085f98c0b0af00a9b"
+  },
+  "inputsAfter": {
+    "inputDigest": "4922789f95b857ed7118e636e33ef5ebc43e91bfef38e24d8851016d51051bf7",
+    "sha": "847f0f396f1116dc218dd338e81233ee9166c69a",
+    "status": [
+      " M Assets/FluidLab/Settings/UniversalRenderPipelineGlobalSettings.asset",
+      " M ProjectSettings/GraphicsSettings.asset",
+      " M ProjectSettings/URPProjectSettings.asset",
+      "?? ProjectSettings/ClusterInputManager.asset",
+      "?? ProjectSettings/MultiplayerManager.asset",
+      "?? ProjectSettings/PackageManager.policy",
+      "?? ProjectSettings/ShaderGraphSettings.asset",
+      "?? ProjectSettings/VFXManager.asset"
+    ],
+    "workingInputDigest": "77cc8c418df1a14bc0b51c4f68208a81c3a30b918eb31a6766ef28ff04d4064a"
+  },
+  "files": {
+    "Assets/FluidLab/Settings/UniversalRenderPipelineGlobalSettings.asset": {
+      "status": " M",
+      "beforeSHA256": "126eb3da28e90dd180f264e695ad252e825799322cc5840b2f013b7183a8fa19",
+      "afterSHA256": "e70f54d23df08921425a80b02cd1f74f738e45c559193ec7c392a1ce79cafb1e",
+      "classification": "A"
+    },
+    "ProjectSettings/GraphicsSettings.asset": {
+      "status": " M",
+      "beforeSHA256": "9c1bb28a2aac0fee9d3cfd844f6f345fe573f18d35a5c9fd3048b9e9a066c4df",
+      "afterSHA256": "6736f33dc62c35b0e7a88e275242080bc7a1d94c91154d18fceb332b661a6bce",
+      "classification": "A"
+    },
+    "ProjectSettings/URPProjectSettings.asset": {
+      "status": " M",
+      "beforeSHA256": "a3a626cb529ccfc0a82e388b8cd32bc60888f7226c33412fad3bc50aba802cd7",
+      "afterSHA256": "c317fe22b9488785c0611f0642429922e5d324430d929bffb41648130f30c218",
+      "classification": "B"
+    },
+    "ProjectSettings/ClusterInputManager.asset": {
+      "status": "??",
+      "beforeSHA256": null,
+      "afterSHA256": "40e65dd214bf254955d2c8829ca8ce2130fd3510485560ce012e9a1ddd93e623",
+      "classification": "B"
+    },
+    "ProjectSettings/MultiplayerManager.asset": {
+      "status": "??",
+      "beforeSHA256": null,
+      "afterSHA256": "ce4075d7a7dd8ac7ffe55de2427692c63f90dae398208bd80cec0f27cbe09f4b",
+      "classification": "B"
+    },
+    "ProjectSettings/PackageManager.policy": {
+      "status": "??",
+      "beforeSHA256": null,
+      "afterSHA256": "a1aa8217972514684a1a62a18d2f72b439d19fd3d461bbbec8ec6cbfaf525bfb",
+      "classification": "C"
+    },
+    "ProjectSettings/ShaderGraphSettings.asset": {
+      "status": "??",
+      "beforeSHA256": null,
+      "afterSHA256": "6fead5a816c4eed70f224d5472340ecf1ea0b4de4f87d5926bb17fa10ffb3dc9",
+      "classification": "B"
+    },
+    "ProjectSettings/VFXManager.asset": {
+      "status": "??",
+      "beforeSHA256": null,
+      "afterSHA256": "2973a6af930e142f62cde00076beda8a3cc3a66d9bfcde7a58ba7d4be2251c26",
+      "classification": "B"
+    }
+  },
+  "originalFilesSHA256": {
+    "inputs-after.json": "e32c486f992f693e57248fffe40956aab575ebc103edc86b83fd536b6f12e21d",
+    "inputs-before.json": "435fa2c762c7ba4f824e070600558773ec1b82704cf9a31ed075dab72d7798ab",
+    "process-result.json": "75ea4d8bb1a46437ea7a60c31c8fb05635e994e4ebdf4bd27df6217209dd442d",
+    "run-request.json": "6df2bc636685b94ce509cf2fd8ce39f5d19f9d2266eb9401326805dbfc09faa9",
+    "unity.log": "a1f7753378007f36c0b8c538c5f5dd2112468bcac0b4372680d1176a9000789c"
+  },
+  "workerLogsSHA256": {
+    "shadercompiler-UnityShaderCompiler-0.log": "f22f12b30b3b4e22ac84207c278d9147c6387bc7e2942d0e5e6d5625f22662be",
+    "shadercompiler-UnityShaderCompiler-1.log": "ffb5d02266fd13eab582e9c63df921c9a9f97bab8439982ca27d19c4b1e2445f",
+    "shadercompiler-UnityShaderCompiler-10.log": "51965838ca876c27b608073f44e176138e688518c09c6b0574c503bb12f0341b",
+    "shadercompiler-UnityShaderCompiler-11.log": "7f62fafcdaf4ef64f41d76facaf6a01cd232f90af2b5438fea1121d1d0348fa1",
+    "shadercompiler-UnityShaderCompiler-12.log": "9c640ffc77718fe4206d72065656b44602010d9363da51b8083ef0c8202b39bf",
+    "shadercompiler-UnityShaderCompiler-13.log": "c3c114854d93aceb744f86567b8f43321547596a03905e9be7b9c909f6067670",
+    "shadercompiler-UnityShaderCompiler-14.log": "03e85ec798b5bbff3b81f664f6136da84ed99f0230d9345d5cfdeea1e21edad8",
+    "shadercompiler-UnityShaderCompiler-15.log": "15dde1232222bd8fdcaa9456f534a6b275993cca5a32c2910f34f4322052a714",
+    "shadercompiler-UnityShaderCompiler-16.log": "c392ab62e2d763c3c097a4236e429d314dd7c769966f8b6beab6a1d5fffdc51c",
+    "shadercompiler-UnityShaderCompiler-17.log": "b98ad530bdbe2ffa375d5bc79db1218a3ad58c37621c313f774aaa22e2dd5694",
+    "shadercompiler-UnityShaderCompiler-2.log": "6e025f721eb310f464965b87b1472658b6e42f1c429c0e76334e0ebfcceaa8a2",
+    "shadercompiler-UnityShaderCompiler-3.log": "ee7d6677277aa72b3bdb4473105aa1db27db020ec35df5f691638392ee740491",
+    "shadercompiler-UnityShaderCompiler-4.log": "6638f19cbfae6f224eea6352705867d807d6f58652a25f76cf0e0f222c3e2c51",
+    "shadercompiler-UnityShaderCompiler-5.log": "52daca224001096d4dfbe93272799422af2ae0e532156db269020693b2a75ee9",
+    "shadercompiler-UnityShaderCompiler-6.log": "1f31bdf3b5b9aec2d78645e02ea5b7e1dea1d8f3105044815311d237ff8c51d5",
+    "shadercompiler-UnityShaderCompiler-7.log": "a76159c1cdcfadae3cfde9d2d1b5f930a45517aee08df2bfcb1c64798673f7ac",
+    "shadercompiler-UnityShaderCompiler-8.log": "5c3b230d99ee5a23748e61566c48c8084d1a89652ac66b57a28d47f4008651b3",
+    "shadercompiler-UnityShaderCompiler-9.log": "7430bfa5a516f617a570b7908cde24932ae349386c83f7be67598af3a4000878"
+  },
+  "metalStages": [
+    {
+      "worker": "shadercompiler-UnityShaderCompiler-1.log",
+      "shader": "Assets/Resources/FluidLab/Bench.shader",
+      "pass": "<Unnamed Pass 0>",
+      "stage": "Vertex",
+      "ok": 1,
+      "bytes": 3168,
+      "diagnostic": []
+    },
+    {
+      "worker": "shadercompiler-UnityShaderCompiler-1.log",
+      "shader": "Assets/Resources/FluidLab/Bench.shader",
+      "pass": "<Unnamed Pass 1>",
+      "stage": "Vertex",
+      "ok": 1,
+      "bytes": 3168,
+      "diagnostic": []
+    },
+    {
+      "worker": "shadercompiler-UnityShaderCompiler-10.log",
+      "shader": "Assets/Resources/FluidLab/Rendering/Surface.shader",
+      "pass": "Snapshot",
+      "stage": "Fragment",
+      "ok": 1,
+      "bytes": 1345,
+      "diagnostic": []
+    },
+    {
+      "worker": "shadercompiler-UnityShaderCompiler-10.log",
+      "shader": "Assets/Resources/FluidLab/Rendering/Surface.shader",
+      "pass": "Bilateral",
+      "stage": "Fragment",
+      "ok": 1,
+      "bytes": 9757,
+      "diagnostic": []
+    },
+    {
+      "worker": "shadercompiler-UnityShaderCompiler-14.log",
+      "shader": "Assets/Resources/FluidLab/Rendering/Surface.shader",
+      "pass": "Front",
+      "stage": "Fragment",
+      "ok": 1,
+      "bytes": 8490,
+      "diagnostic": []
+    },
+    {
+      "worker": "shadercompiler-UnityShaderCompiler-15.log",
+      "shader": "Assets/Resources/FluidLab/Rendering/Surface.shader",
+      "pass": "Normals",
+      "stage": "Vertex",
+      "ok": 1,
+      "bytes": 1173,
+      "diagnostic": []
+    },
+    {
+      "worker": "shadercompiler-UnityShaderCompiler-17.log",
+      "shader": "Assets/Resources/FluidLab/Rendering/Surface.shader",
+      "pass": "Thickness",
+      "stage": "Fragment",
+      "ok": 1,
+      "bytes": 2902,
+      "diagnostic": []
+    },
+    {
+      "worker": "shadercompiler-UnityShaderCompiler-17.log",
+      "shader": "Assets/Resources/FluidLab/Rendering/Surface.shader",
+      "pass": "Composite",
+      "stage": "Fragment",
+      "ok": 1,
+      "bytes": 10275,
+      "diagnostic": []
+    },
+    {
+      "worker": "shadercompiler-UnityShaderCompiler-2.log",
+      "shader": "Assets/Resources/FluidLab/Bench.shader",
+      "pass": "<Unnamed Pass 1>",
+      "stage": "Fragment",
+      "ok": 1,
+      "bytes": 500,
+      "diagnostic": []
+    },
+    {
+      "worker": "shadercompiler-UnityShaderCompiler-3.log",
+      "shader": "Assets/Resources/FluidLab/Rendering/Surface.shader",
+      "pass": "Snapshot",
+      "stage": "Vertex",
+      "ok": 1,
+      "bytes": 1173,
+      "diagnostic": []
+    },
+    {
+      "worker": "shadercompiler-UnityShaderCompiler-3.log",
+      "shader": "Assets/Resources/FluidLab/Rendering/Surface.shader",
+      "pass": "Bilateral",
+      "stage": "Vertex",
+      "ok": 1,
+      "bytes": 1173,
+      "diagnostic": []
+    },
+    {
+      "worker": "shadercompiler-UnityShaderCompiler-4.log",
+      "shader": "Assets/Resources/FluidLab/Bench.shader",
+      "pass": "<Unnamed Pass 0>",
+      "stage": "Fragment",
+      "ok": 1,
+      "bytes": 2289,
+      "diagnostic": []
+    },
+    {
+      "worker": "shadercompiler-UnityShaderCompiler-4.log",
+      "shader": "Assets/Resources/FluidLab/Rendering/Surface.shader",
+      "pass": "Probe",
+      "stage": "Fragment",
+      "ok": 1,
+      "bytes": 2528,
+      "diagnostic": []
+    },
+    {
+      "worker": "shadercompiler-UnityShaderCompiler-6.log",
+      "shader": "Assets/Resources/FluidLab/Rendering/Surface.shader",
+      "pass": "Composite",
+      "stage": "Vertex",
+      "ok": 1,
+      "bytes": 1173,
+      "diagnostic": []
+    },
+    {
+      "worker": "shadercompiler-UnityShaderCompiler-7.log",
+      "shader": "Assets/Resources/FluidLab/Rendering/Surface.shader",
+      "pass": "Thickness",
+      "stage": "Vertex",
+      "ok": 1,
+      "bytes": 3589,
+      "diagnostic": []
+    },
+    {
+      "worker": "shadercompiler-UnityShaderCompiler-7.log",
+      "shader": "Assets/Resources/FluidLab/Rendering/ProbePlate.shader",
+      "pass": "<Unnamed Pass 0>",
+      "stage": "Vertex",
+      "ok": 1,
+      "bytes": 2499,
+      "diagnostic": []
+    },
+    {
+      "worker": "shadercompiler-UnityShaderCompiler-8.log",
+      "shader": "Assets/Resources/FluidLab/Rendering/Surface.shader",
+      "pass": "Normals",
+      "stage": "Fragment",
+      "ok": 1,
+      "bytes": 12452,
+      "diagnostic": [
+        "error: 1 plat 14 at Assets/Resources/FluidLab/Rendering/Surface.hlsl(184): use of potentially uninitialized variable (Difference)"
+      ]
+    },
+    {
+      "worker": "shadercompiler-UnityShaderCompiler-8.log",
+      "shader": "Assets/Resources/FluidLab/Rendering/ProbePlate.shader",
+      "pass": "<Unnamed Pass 0>",
+      "stage": "Fragment",
+      "ok": 1,
+      "bytes": 524,
+      "diagnostic": []
+    },
+    {
+      "worker": "shadercompiler-UnityShaderCompiler-9.log",
+      "shader": "Assets/Resources/FluidLab/Rendering/Surface.shader",
+      "pass": "Front",
+      "stage": "Vertex",
+      "ok": 1,
+      "bytes": 3589,
+      "diagnostic": []
+    },
+    {
+      "worker": "shadercompiler-UnityShaderCompiler-9.log",
+      "shader": "Assets/Resources/FluidLab/Rendering/Surface.shader",
+      "pass": "Probe",
+      "stage": "Vertex",
+      "ok": 1,
+      "bytes": 1173,
+      "diagnostic": []
+    }
+  ]
+}

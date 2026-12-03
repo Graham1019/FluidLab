@@ -181,9 +181,11 @@ float3 Difference(int2 center, int2 axis, float z)
     bool va = za > 0 && abs(za-z) < DepthTolerance();
     bool vb = zb > 0 && abs(zb-z) < DepthTolerance();
     float3 current = AtEye(center+.5,z);
-    if (va && (!vb || abs(za-z) < abs(zb-z))) return current - AtEye(a+.5,za);
-    if (vb) return AtEye(b+.5,zb) - current;
-    return AtEye(b+.5,z) - current;
+    bool usePrevious = va && (!vb || abs(za-z) < abs(zb-z));
+    int2 neighbor = usePrevious ? a : b;
+    float depth = usePrevious ? za : (vb ? zb : z);
+    float3 difference = AtEye(neighbor+.5,depth) - current;
+    return usePrevious ? -difference : difference;
 }
 
 float4 NormalAt(Pixel i) : SV_Target

@@ -146,14 +146,24 @@ def result_contract(name, report, archive=None):
         require(samples[-1]["particles_beyond_gate"] > 0, f"{name}: missing outflow")
 
 
-def completed_device(report):
+MOTION_KERNELS = {"Predict", "ApplyCorrection", "CommitVelocity"}
+GRID_KERNELS = {"Clear", "Count", "ScanBlock", "AddBases", "CloseOffsets", "Scatter"}
+PBF_KERNELS = {"DensityLambda", "ComputeDelta"}
+
+
+def completed_device(report, kernels):
     device = report.get("device", {})
     require(device.get("command_buffer") == "completed" and device.get("process_exit") == 0 and
             device.get("device") and device.get("dispatches", 0) > 0, "Incomplete Metal dispatch")
+    msl = device.get("msl_sha256")
+    require(isinstance(msl, dict) and set(msl) == kernels, "Incomplete Metal kernel fingerprints")
+    for fingerprint in [device.get("host_sha256"), *msl.values()]:
+        require(isinstance(fingerprint, str) and re.fullmatch(r"[0-9a-f]{64}", fingerprint),
+                "Invalid Metal executable or MSL fingerprint")
 
 
 def ccd_failures(report):
-    completed_device(report)
+    completed_device(report, MOTION_KERNELS)
     cases = report.get("cases", {})
     require(len(cases) == 28 and report.get("events") == [0,0,0,0] and
             report.get("tolerance_m") == report.get("tolerance_m_s") == 2e-5, "Incomplete CCD readback or changed tolerance")
@@ -210,8 +220,10 @@ def check():
     for name, required in scopes().items():
         report = fingerprints(EVIDENCE / "f61" / (name + ".json"), required)
         reports[name] = report
-        if name.startswith("native-metal"):
-            completed_device(report)
+        if name in DAM:
+            completed_device(report, GRID_KERNELS | PBF_KERNELS | MOTION_KERNELS)
+        elif name == "native-metal-compute":
+            completed_device(report, GRID_KERNELS | PBF_KERNELS | {"Predict", "TransformIds", "NeighborMatrix"})
         if name in DAM or name == "native-metal-ccd":
             require(report.get("validation_exit") == 0 and report.get("assertion_failures") == [], f"{name}: failed validation")
         result_contract(name, report, archive.get(name))

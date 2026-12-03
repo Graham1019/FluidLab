@@ -126,8 +126,11 @@ namespace FluidLab.Editor
                 SaveChanges(pipeline);
                 if (force || !GraphicsSettings.defaultRenderPipeline) GraphicsSettings.defaultRenderPipeline = pipeline;
                 if (force || !QualitySettings.renderPipeline) QualitySettings.renderPipeline = pipeline;
-                PlayerSettings.colorSpace = ColorSpace.Linear;
-                PlayerSettings.enableFrameTimingStats = true;
+                if (force)
+                {
+                    PlayerSettings.colorSpace = ColorSpace.Linear;
+                    PlayerSettings.enableFrameTimingStats = true;
+                }
             }
             else if (newRenderer)
             {

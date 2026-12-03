@@ -123,3 +123,21 @@ class ResultContracts(unittest.TestCase):
         del wrong["cases"]["box-reverse"]
         with self.assertRaises(ValueError):
             evidence.ccd_failures(wrong)
+
+    def test_metal_host_and_dispatched_kernels_are_required(self):
+        for change in ("host", "empty", "missing", "malformed", "extra"):
+            report = self.archive("f61/native-metal-ccd")
+            device = report["device"]
+            table = device["msl_sha256"]
+            if change == "host":
+                del device["host_sha256"]
+            elif change == "empty":
+                table.clear()
+            elif change == "missing":
+                del table["Predict"]
+            elif change == "malformed":
+                table["Predict"] = "?"
+            else:
+                table["unexecuted"] = table["Predict"]
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                evidence.completed_device(report, evidence.MOTION_KERNELS)

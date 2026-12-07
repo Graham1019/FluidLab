@@ -1,6 +1,6 @@
 # 普通 Player 性能实验
 
-当前 E 层为 **Not run**。尚无通过实际 Player 基线的 4,096、16,384 或 32,768 粒子档位。三档的有效性能样本数均为零，暂无帧率、GPU 毫秒或优化收益。初始选择 4,096 便于先做低档正确性验收。Mac CPU 参考、独立 Metal 验证和 Windows CPU CI 的适用范围见 [VALIDATION](VALIDATION.md)。
+当前 E 层为 **Not run**。三个档位均完成了 Mac 功能验收，标准化的普通 Player 帧时间实验仍待执行。[F6.2 验收回执](USER_ACCEPTANCE.md)三档的有效性能样本数均为零，暂无帧率、GPU 毫秒或优化收益。初始选择 4,096 便于先做低档正确性验收。Mac CPU 参考、独立 Metal 验证和 Windows CPU CI 的适用范围见 [VALIDATION](VALIDATION.md)。
 
 ## 运行协议
 
@@ -32,7 +32,7 @@ FrameTimingManager 可能延迟返回。表中硬件时间以实际 frameStartTi
 
 以下为当前 C# 分配公式，使用 float32 的格子尺寸向上取整。每个粒子六个 float4 状态流和一个 uint 稳定 ID 索引，共 100 字节。其它分配包括 counts、offsets、cursors、四个诊断计数器与各级 scan 暂存。重建档位时先分配下一实例，再释放上一实例；切换过程中两代可短暂共存。
 
-| 粒子数 | 格数 x × y × z | 模拟缓冲预计字节 | Player 运行范围 |
+| 粒子数 | 格数 x × y × z | 模拟缓冲预计字节 | Player 内存峰值 |
 | ---: | --- | ---: | --- |
 | 4,096 | 27 × 15 × 14 | 478,024 | 未实测 |
 | 16,384 | 43 × 24 × 22 | 1,912,312 | 未实测 |

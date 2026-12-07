@@ -2,7 +2,7 @@
 
 一个可开闸、拖动球或盒并查看水体内部数据的三维 GPU 流体实验室。C# 调度有界均匀网格与 HLSL Position Based Fluids，URP Render Graph 合成屏幕空间水面。主目标为 macOS arm64 Metal，副目标为 Windows x64 D3D11。
 
-**当前交付**　F6.2 已在 Apple M5 Pro 上完成首次 Unity 导入审查和 R2 修复。完整的导入、真实运行资格和候选包状态见 [本轮记录](docs/F62_IMPORT.md)。默认人工验收使用 4,096 粒子。
+**F6.2**　Apple M5 Pro / Metal 的 macOS arm64 Release Player 已通过 Graham 的 12/12 项人工验收。默认粒子数为 4,096。Windows D3D11 尚待真机 GPU 验收。[最终复审与源码阅读索引](docs/F62_R3.md) · [Mac 人工回执](docs/USER_ACCEPTANCE.md)
 
 ## 启动与操作
 

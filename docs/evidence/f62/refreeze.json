@@ -1,0 +1,82 @@
+{
+  "import-1": {
+    "folder": "Artifacts/f62/e0ce8c9/import-1",
+    "exitCode": 0,
+    "runId": "3954da56d68e4af9a114b1bcb60592e8",
+    "before": {
+      "inputDigest": "90a91bcd14e301c8f0cfe1470937b8395a8796454f094ce9fc4064563df1e616",
+      "mismatchedPaths": [],
+      "sha": "e0ce8c996a97dee953fb7c81e6c86923e993b5e8",
+      "status": [],
+      "workingInputDigest": "ac847167fbc341db7835938f4ec695ce7e8dd202dbf122f0f8012fd8b0504234"
+    },
+    "after": {
+      "inputDigest": "90a91bcd14e301c8f0cfe1470937b8395a8796454f094ce9fc4064563df1e616",
+      "mismatchedPaths": [],
+      "sha": "e0ce8c996a97dee953fb7c81e6c86923e993b5e8",
+      "status": [],
+      "workingInputDigest": "ac847167fbc341db7835938f4ec695ce7e8dd202dbf122f0f8012fd8b0504234"
+    },
+    "unityLogSha256": "028e972f1874dde3abeaced407c262fbefd6755c3b30aaedc3407773614c84e1"
+  },
+  "import-2": {
+    "folder": "Artifacts/f62/e0ce8c9/import-2",
+    "exitCode": 0,
+    "runId": "a40274e57cef4877af42e2b478c42ed3",
+    "before": {
+      "inputDigest": "90a91bcd14e301c8f0cfe1470937b8395a8796454f094ce9fc4064563df1e616",
+      "mismatchedPaths": [],
+      "sha": "e0ce8c996a97dee953fb7c81e6c86923e993b5e8",
+      "status": [],
+      "workingInputDigest": "ac847167fbc341db7835938f4ec695ce7e8dd202dbf122f0f8012fd8b0504234"
+    },
+    "after": {
+      "inputDigest": "90a91bcd14e301c8f0cfe1470937b8395a8796454f094ce9fc4064563df1e616",
+      "mismatchedPaths": [],
+      "sha": "e0ce8c996a97dee953fb7c81e6c86923e993b5e8",
+      "status": [],
+      "workingInputDigest": "ac847167fbc341db7835938f4ec695ce7e8dd202dbf122f0f8012fd8b0504234"
+    },
+    "unityLogSha256": "4e80eeee77b02b3251b2e0860092e205f9eeac69c9c2e430f7ea2326fa1a3b40"
+  },
+  "init-1": {
+    "folder": "Artifacts/f62/e0ce8c9/init-1",
+    "exitCode": 0,
+    "runId": "bfad6d020b124e8b89e53bdb35c3ac9f",
+    "before": {
+      "inputDigest": "90a91bcd14e301c8f0cfe1470937b8395a8796454f094ce9fc4064563df1e616",
+      "mismatchedPaths": [],
+      "sha": "e0ce8c996a97dee953fb7c81e6c86923e993b5e8",
+      "status": [],
+      "workingInputDigest": "ac847167fbc341db7835938f4ec695ce7e8dd202dbf122f0f8012fd8b0504234"
+    },
+    "after": {
+      "inputDigest": "90a91bcd14e301c8f0cfe1470937b8395a8796454f094ce9fc4064563df1e616",
+      "mismatchedPaths": [],
+      "sha": "e0ce8c996a97dee953fb7c81e6c86923e993b5e8",
+      "status": [],
+      "workingInputDigest": "ac847167fbc341db7835938f4ec695ce7e8dd202dbf122f0f8012fd8b0504234"
+    },
+    "unityLogSha256": "8f7729581b4b2d8146e10e8888403e204b9d93fe939ad8a0a76e2af52c5b332f"
+  },
+  "init-2": {
+    "folder": "Artifacts/f62/e0ce8c9/init-2",
+    "exitCode": 0,
+    "runId": "a12ff5bc11274dd388d5338e502481aa",
+    "before": {
+      "inputDigest": "90a91bcd14e301c8f0cfe1470937b8395a8796454f094ce9fc4064563df1e616",
+      "mismatchedPaths": [],
+      "sha": "e0ce8c996a97dee953fb7c81e6c86923e993b5e8",
+      "status": [],
+      "workingInputDigest": "ac847167fbc341db7835938f4ec695ce7e8dd202dbf122f0f8012fd8b0504234"
+    },
+    "after": {
+      "inputDigest": "90a91bcd14e301c8f0cfe1470937b8395a8796454f094ce9fc4064563df1e616",
+      "mismatchedPaths": [],
+      "sha": "e0ce8c996a97dee953fb7c81e6c86923e993b5e8",
+      "status": [],
+      "workingInputDigest": "ac847167fbc341db7835938f4ec695ce7e8dd202dbf122f0f8012fd8b0504234"
+    },
+    "unityLogSha256": "ac935d465615abf9c4a96d4d02f7ca6187f23becf18c6b84f94ddd37927678b6"
+  }
+}

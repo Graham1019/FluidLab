@@ -1,0 +1,60 @@
+{
+  "scope": "Reviewed CPU endpoint-only projector regression, analytically expected entry face. No GPU execution.",
+  "generatedFrom": "c9dfe5dc9b5ef2432a7d9be5b0449bc9080cbeab",
+  "source_sha256": {
+    "reference/fluid.py": "5e4e1909005831175561432c6e066b58a8cd0db3812eba81d578f5be47e13398",
+    "Assets/Resources/FluidLab/Simulation/Motion.compute": "e960c0b5ec06ce2baf06f01deac64933001c7aa2dcc8cd5a9f9294da4f15dc06"
+  },
+  "start": [
+    -0.6,
+    0.5,
+    0
+  ],
+  "end": [
+    0.6,
+    0.5,
+    0
+  ],
+  "center": [
+    0,
+    0.5,
+    0
+  ],
+  "particle_radius_m": 0.027,
+  "cases": [
+    {
+      "shape": "sphere",
+      "expanded_dimensions": 0.207,
+      "observed": [
+        0.6,
+        0.5,
+        0
+      ],
+      "expected": [
+        -0.207,
+        0.5,
+        0
+      ],
+      "regression": "FAIL"
+    },
+    {
+      "shape": "box",
+      "expanded_dimensions": [
+        0.207,
+        0.237,
+        0.197
+      ],
+      "observed": [
+        0.6,
+        0.5,
+        0
+      ],
+      "expected": [
+        -0.207,
+        0.5,
+        0
+      ],
+      "regression": "FAIL"
+    }
+  ]
+}

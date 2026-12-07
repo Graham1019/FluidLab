@@ -1,0 +1,275 @@
+{
+  "scope": "Differences of cumulative correction-cap counts at sampled ticks and maximum instantaneous positive compression in each sampled end state. Reports preserve aggregate counters, without particle IDs for cap events or the maximum. No per-particle correlation or unsampled peak can be recovered.",
+  "reported_source_fingerprints_identical": true,
+  "runs": {
+    "native-metal-dam16384.json": {
+      "report_sha256": "14db4a23ef8db0910812ba0e8de551b2a4d1fb1cae33f330b59689cc9dcbc933",
+      "source_commit": "0a2db3a46523334e0c8b2638e5936c9be352dc01",
+      "device": "Apple M5 Pro",
+      "dispatches": 10330,
+      "terminal_beyond_gate": 8601,
+      "sample_intervals": [
+        {
+          "tick": 0,
+          "cap_increment": 0,
+          "cap_cumulative": 0,
+          "sample_peak_compression": 1.6689300537109375e-06,
+          "sample_mean_compression": 1.8212449504062533e-07,
+          "sample_p95_compression": 1.5497207641601562e-06
+        },
+        {
+          "tick": 30,
+          "cap_increment": 120,
+          "cap_cumulative": 120,
+          "sample_peak_compression": 0.19295144081115723,
+          "sample_mean_compression": 0.019164210883900523,
+          "sample_p95_compression": 0.07282614707946777
+        },
+        {
+          "tick": 60,
+          "cap_increment": 2,
+          "cap_cumulative": 122,
+          "sample_peak_compression": 0.18545973300933838,
+          "sample_mean_compression": 0.015207138392725028,
+          "sample_p95_compression": 0.06433725357055664
+        },
+        {
+          "tick": 90,
+          "cap_increment": 54,
+          "cap_cumulative": 176,
+          "sample_peak_compression": 0.17274081707000732,
+          "sample_mean_compression": 0.012326390075031668,
+          "sample_p95_compression": 0.05252206325531006
+        },
+        {
+          "tick": 120,
+          "cap_increment": 10,
+          "cap_cumulative": 186,
+          "sample_peak_compression": 0.1640688180923462,
+          "sample_mean_compression": 0.01202709094650345,
+          "sample_p95_compression": 0.04986166954040527
+        }
+      ]
+    },
+    "native-metal-dam32768-repeat.json": {
+      "report_sha256": "f03fe7e817c463e248fcf25e85a177f770c1c94f8f631ece83d1c55caddf9ebb",
+      "source_commit": "e0ce8c996a97dee953fb7c81e6c86923e993b5e8",
+      "device": "Apple M5 Pro",
+      "dispatches": 10330,
+      "terminal_beyond_gate": 16665,
+      "sample_intervals": [
+        {
+          "tick": 0,
+          "cap_increment": 0,
+          "cap_cumulative": 0,
+          "sample_peak_compression": 2.5033950805664062e-06,
+          "sample_mean_compression": 2.47600837610662e-07,
+          "sample_p95_compression": 1.0728836059570312e-06
+        },
+        {
+          "tick": 30,
+          "cap_increment": 263,
+          "cap_cumulative": 263,
+          "sample_peak_compression": 0.3141559362411499,
+          "sample_mean_compression": 0.024180301730666542,
+          "sample_p95_compression": 0.08889222145080566
+        },
+        {
+          "tick": 60,
+          "cap_increment": 259,
+          "cap_cumulative": 522,
+          "sample_peak_compression": 0.35764026641845703,
+          "sample_mean_compression": 0.021159659951081267,
+          "sample_p95_compression": 0.08133995532989502
+        },
+        {
+          "tick": 90,
+          "cap_increment": 406,
+          "cap_cumulative": 928,
+          "sample_peak_compression": 1.133333444595337,
+          "sample_mean_compression": 0.01689179250752204,
+          "sample_p95_compression": 0.06652438640594482
+        },
+        {
+          "tick": 120,
+          "cap_increment": 1002,
+          "cap_cumulative": 1930,
+          "sample_peak_compression": 1.133333444595337,
+          "sample_mean_compression": 0.01582636263628956,
+          "sample_p95_compression": 0.06196784973144531
+        }
+      ]
+    },
+    "native-metal-dam32768.json": {
+      "report_sha256": "d51b14ee844c07d52fac07466b19633562e95eb87439ef55a78a863f47b8cdf3",
+      "source_commit": "e0ce8c996a97dee953fb7c81e6c86923e993b5e8",
+      "device": "Apple M5 Pro",
+      "dispatches": 10330,
+      "terminal_beyond_gate": 16682,
+      "sample_intervals": [
+        {
+          "tick": 0,
+          "cap_increment": 0,
+          "cap_cumulative": 0,
+          "sample_peak_compression": 2.6226043701171875e-06,
+          "sample_mean_compression": 2.477354428265244e-07,
+          "sample_p95_compression": 1.0728836059570312e-06
+        },
+        {
+          "tick": 30,
+          "cap_increment": 217,
+          "cap_cumulative": 217,
+          "sample_peak_compression": 0.357755184173584,
+          "sample_mean_compression": 0.02497819655764033,
+          "sample_p95_compression": 0.09169423580169678
+        },
+        {
+          "tick": 60,
+          "cap_increment": 234,
+          "cap_cumulative": 451,
+          "sample_peak_compression": 0.3575870990753174,
+          "sample_mean_compression": 0.020511347596766427,
+          "sample_p95_compression": 0.07936465740203857
+        },
+        {
+          "tick": 90,
+          "cap_increment": 474,
+          "cap_cumulative": 925,
+          "sample_peak_compression": 0.7454553842544556,
+          "sample_mean_compression": 0.01671259485738119,
+          "sample_p95_compression": 0.06713974475860596
+        },
+        {
+          "tick": 120,
+          "cap_increment": 1067,
+          "cap_cumulative": 1992,
+          "sample_peak_compression": 0.7454546689987183,
+          "sample_mean_compression": 0.015833236575417686,
+          "sample_p95_compression": 0.06314229965209961
+        }
+      ]
+    },
+    "native-metal-dam4096-long.json": {
+      "report_sha256": "f8b21c3d95f9208d0d961fc8d5cfe42a5fc1dcc2ea83731ea836a111ba38efb9",
+      "source_commit": "e0ce8c996a97dee953fb7c81e6c86923e993b5e8",
+      "device": "Apple M5 Pro",
+      "dispatches": 25928,
+      "terminal_beyond_gate": 1981,
+      "sample_intervals": [
+        {
+          "tick": 0,
+          "cap_increment": 0,
+          "cap_cumulative": 0,
+          "sample_peak_compression": 9.5367431640625e-07,
+          "sample_mean_compression": 2.907472662627697e-08,
+          "sample_p95_compression": 2.384185791015625e-07
+        },
+        {
+          "tick": 30,
+          "cap_increment": 0,
+          "cap_cumulative": 0,
+          "sample_peak_compression": 0.1332799196243286,
+          "sample_mean_compression": 0.010383315529907122,
+          "sample_p95_compression": 0.04445219039916992
+        },
+        {
+          "tick": 60,
+          "cap_increment": 0,
+          "cap_cumulative": 0,
+          "sample_peak_compression": 0.09678769111633301,
+          "sample_mean_compression": 0.008434045361354947,
+          "sample_p95_compression": 0.04025542736053467
+        },
+        {
+          "tick": 90,
+          "cap_increment": 0,
+          "cap_cumulative": 0,
+          "sample_peak_compression": 0.2783750295639038,
+          "sample_mean_compression": 0.02148635807679966,
+          "sample_p95_compression": 0.10982906818389893
+        },
+        {
+          "tick": 120,
+          "cap_increment": 35,
+          "cap_cumulative": 35,
+          "sample_peak_compression": 0.11006176471710205,
+          "sample_mean_compression": 0.007374989887466654,
+          "sample_p95_compression": 0.03259170055389404
+        },
+        {
+          "tick": 180,
+          "cap_increment": 3,
+          "cap_cumulative": 38,
+          "sample_peak_compression": 0.1923842430114746,
+          "sample_mean_compression": 0.00792399889905937,
+          "sample_p95_compression": 0.03527569770812988
+        },
+        {
+          "tick": 240,
+          "cap_increment": 0,
+          "cap_cumulative": 38,
+          "sample_peak_compression": 0.10366427898406982,
+          "sample_mean_compression": 0.00670071505010128,
+          "sample_p95_compression": 0.029088973999023438
+        },
+        {
+          "tick": 360,
+          "cap_increment": 2,
+          "cap_cumulative": 40,
+          "sample_peak_compression": 0.13234984874725342,
+          "sample_mean_compression": 0.0069266860955394804,
+          "sample_p95_compression": 0.031219840049743652
+        }
+      ]
+    },
+    "native-metal-dam4096.json": {
+      "report_sha256": "3ee4ade35e2e9c57b8419529d420f06c839c97b95179fc264a9bd79f2c577c5b",
+      "source_commit": "0a2db3a46523334e0c8b2638e5936c9be352dc01",
+      "device": "Apple M5 Pro",
+      "dispatches": 8648,
+      "terminal_beyond_gate": 2092,
+      "sample_intervals": [
+        {
+          "tick": 0,
+          "cap_increment": 0,
+          "cap_cumulative": 0,
+          "sample_peak_compression": 9.5367431640625e-07,
+          "sample_mean_compression": 2.8492650017142296e-08,
+          "sample_p95_compression": 2.384185791015625e-07
+        },
+        {
+          "tick": 30,
+          "cap_increment": 0,
+          "cap_cumulative": 0,
+          "sample_peak_compression": 0.13055336475372314,
+          "sample_mean_compression": 0.010943271510768682,
+          "sample_p95_compression": 0.048879146575927734
+        },
+        {
+          "tick": 60,
+          "cap_increment": 1,
+          "cap_cumulative": 1,
+          "sample_peak_compression": 0.14221405982971191,
+          "sample_mean_compression": 0.009248867019778118,
+          "sample_p95_compression": 0.044573307037353516
+        },
+        {
+          "tick": 90,
+          "cap_increment": 0,
+          "cap_cumulative": 1,
+          "sample_peak_compression": 0.26060712337493896,
+          "sample_mean_compression": 0.020079414534848183,
+          "sample_p95_compression": 0.10650765895843506
+        },
+        {
+          "tick": 120,
+          "cap_increment": 12,
+          "cap_cumulative": 13,
+          "sample_peak_compression": 0.14228534698486328,
+          "sample_mean_compression": 0.00824444048339501,
+          "sample_p95_compression": 0.0375293493270874
+        }
+      ]
+    }
+  }
+}

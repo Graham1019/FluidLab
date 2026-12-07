@@ -1,0 +1,116 @@
+#pragma kernel DensityLambda
+#pragma kernel ComputeDelta
+#pragma kernel NeighborMatrix
+#include "Coordinates.hlsl"
+
+StructuredBuffer<float4> _Positions, _State;
+StructuredBuffer<uint> _Offsets, _Ids;
+RWStructuredBuffer<float4> _Data, _Delta;
+RWStructuredBuffer<uint> _Matrix;
+int _Count;
+float _Poly, _Spiky, _InvH2, _Volume, _Epsilon, _K, _InvWq;
+
+// A row-major cursor streams every particle in each in-bounds adjacent cell.
+struct Cursor
+{
+    int3 home;
+    int nextCell;
+    uint next, end;
+};
+Cursor beginQuery(float3 p)
+{
+    Cursor c;
+    c.home = gridCoord(p);
+    c.nextCell = 0;
+    c.next = c.end = 0;
+    return c;
+}
+bool nextId(inout Cursor c, out uint result)
+{
+    while (c.next == c.end && c.nextCell < 27)
+    {
+        int index = c.nextCell++;
+        int3 coord = c.home + int3(index%3, index/3%3, index/9) - 1;
+        if (any(coord < 0) || any(coord >= _Dims)) continue;
+        uint cell = cellIndex(coord);
+        c.next = _Offsets[cell];
+        c.end = _Offsets[cell + 1];
+    }
+    result = 0;
+    if (c.next >= c.end) return false;
+    result = _Ids[c.next++];
+    return true;
+}
+float poly(float d2)
+{
+    float u = saturate(1 - d2 * _InvH2);
+    return _Poly * u * u * u;
+}
+float3 gradConstraint(float3 d, float d2)
+{
+    if (d2 == 0) return 0;
+    float dist = sqrt(d2);
+    float t = max(1 - dist / _H, 0);
+    return (_Volume * _Spiky * t * t / dist) * d;
+}
+[numthreads(128,1,1)]
+void DensityLambda(uint id : SV_DispatchThreadID)
+{
+    if (id >= (uint)_Count) return;
+    float3 p = _Positions[id].xyz;
+    Cursor c = beginQuery(p);
+    float densityRatio = _Volume * _Poly;
+    float3 centerGradient = 0;
+    float squared = 0, neighbors = 0;
+    uint j;
+    while (nextId(c, j))
+    {
+        if (j == id) continue;
+        float3 d = p - _Positions[j].xyz;
+        float d2 = dot(d,d);
+        if (d2 >= _H * _H) continue;
+        neighbors++;
+        densityRatio += _Volume * poly(d2);
+        float3 g = gradConstraint(d, d2);
+        centerGradient += g;
+        squared += dot(g,g);
+    }
+    float lambda = (1 - densityRatio) / (squared + dot(centerGradient,centerGradient) + _Epsilon);
+    _Data[id] = float4(densityRatio, neighbors, lambda, 0);
+}
+[numthreads(128,1,1)]
+void ComputeDelta(uint id : SV_DispatchThreadID)
+{
+    if (id >= (uint)_Count) return;
+    float3 p = _Positions[id].xyz;
+    float lambda = _State[id].z;
+    Cursor c = beginQuery(p);
+    float3 delta = 0;
+    uint j;
+    while (nextId(c, j))
+    {
+        if (j == id) continue;
+        float3 d = p - _Positions[j].xyz;
+        float d2 = dot(d,d);
+        if (d2 >= _H * _H) continue;
+        float ratio = poly(d2) * _InvWq;
+        float square = ratio * ratio;
+        float scorr = -_K * square * square;
+        delta += (lambda + _State[j].z + scorr) * gradConstraint(d, d2);
+    }
+    _Delta[id] = float4(delta, 0);
+}
+// Numerical validation only, allocated for small fixtures.
+[numthreads(128,1,1)]
+void NeighborMatrix(uint id : SV_DispatchThreadID)
+{
+    if (id >= (uint)_Count) return;
+    float3 p = _Positions[id].xyz;
+    Cursor c = beginQuery(p);
+    uint j;
+    while (nextId(c, j))
+    {
+        float3 d = p - _Positions[j].xyz;
+        if (j != id && dot(d,d) < _H*_H) _Matrix[id * (uint)_Count + j] = 1;
+    }
+}

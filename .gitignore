@@ -3,6 +3,7 @@
 /[Oo]bj/
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
+/ProjectSettings/PackageManager.policy
 /[Bb]uild/
 /[Bb]uilds/
 /Artifacts/

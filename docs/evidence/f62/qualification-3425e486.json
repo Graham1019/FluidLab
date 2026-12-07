@@ -1,0 +1,907 @@
+{
+  "humanAcceptance": "Pending (12 items)",
+  "jobs": {
+    "build": {
+      "architecture": "arm64",
+      "buildContentSHA256": "959997cfd22c9c88b269ded3e1ec2097c5bf1cc4be0a9d815ba0753fe2ec6700",
+      "embeddedBuildInfoSHA256": "14f1a4f23930e8b4b47e69718cd6ddd278a028733e374c1ee16548ab9d28e299",
+      "executableSHA256": "954b188d2e87b8c7941cfa91424bc135f2437c6468f639c955aff7bb7d8bc335",
+      "exitCode": 0,
+      "frozenInputsIdentical": true,
+      "inputsAfterSHA256": "5d80c3fa45b344efb7a434efaafce21f6b61f2c10c57220329bf2672187303fa",
+      "inputsBeforeSHA256": "5d80c3fa45b344efb7a434efaafce21f6b61f2c10c57220329bf2672187303fa",
+      "logSHA256": "c0701b5179eeccc770b896e1e071cfb3abe092538960defce34f4bc459301b54",
+      "outerBuildInfoSHA256": "14f1a4f23930e8b4b47e69718cd6ddd278a028733e374c1ee16548ab9d28e299",
+      "runId": "fe5f1f7c7f86470d92251f85d23494e2"
+    },
+    "edit-tests": {
+      "exitCode": 0,
+      "frozenInputsIdentical": true,
+      "inputsAfterSHA256": "5d80c3fa45b344efb7a434efaafce21f6b61f2c10c57220329bf2672187303fa",
+      "inputsBeforeSHA256": "5d80c3fa45b344efb7a434efaafce21f6b61f2c10c57220329bf2672187303fa",
+      "logSHA256": "df2498c666fb089c559be0d8c38f35071df8416306022b7a471872858c6cc2c0",
+      "runId": "476507d2c63648c29d4f1e468aac133a",
+      "tests": {
+        "cases": [
+          "FluidLab.Tests.ProjectTests.InitializePreservesFrozenInputs",
+          "FluidLab.Tests.ProjectTests.PipelineAssetsAndShadersResolve",
+          "FluidLab.Tests.ProjectTests.SavedLabOwnsExactlyOneSimulationAndGameCamera",
+          "FluidLab.Tests.ProjectTests.WaterNormalsStagesCompile"
+        ],
+        "passed": 4,
+        "total": 4,
+        "xmlSHA256": "0b859de9b439a8d4e6c26432736b211864be65740b5ef61762eb69fdd89b46db"
+      }
+    },
+    "editor-images": {
+      "captureReceiptSHA256": "27f3b53ac681e28805fcda72e53b240de76400e2c4d53b5e95aa86570d48027d",
+      "captures": {
+        "DamBreak-Water.png": {
+          "sha256": "bc0c1c3e0c876a6b74e13f64659f7153e490127819bbfc0dc2a6e26c0e665627",
+          "size": [
+            640,
+            480
+          ]
+        },
+        "Inspect-Density.png": {
+          "sha256": "43a634d0246b56da20e86a8a2dbe7d6bf466034f61af6a4179ac8dfcc01e7292",
+          "size": [
+            640,
+            480
+          ]
+        },
+        "Inspect-Depth.png": {
+          "sha256": "87d1c55b950ee73bdca3db59ae33a66ab9936ff4cf78add1cadcc45e31f8d20e",
+          "size": [
+            640,
+            480
+          ]
+        },
+        "Inspect-Grid.png": {
+          "sha256": "60cece42317df6db53c2bb83bdd503c1276211bf8d88de619b84ee6103dad5b0",
+          "size": [
+            640,
+            480
+          ]
+        },
+        "Inspect-Neighbors.png": {
+          "sha256": "1313568c59ab89761c4bc82ed2ed6bea06a2a9ebec49f8a06a522913b28c4b52",
+          "size": [
+            640,
+            480
+          ]
+        },
+        "Inspect-Normals.png": {
+          "sha256": "fa674f81fd6f0fe2f5a2d8f1559ec6405875223a0400d97b6fe00acad9bf422b",
+          "size": [
+            640,
+            480
+          ]
+        },
+        "Inspect-Particles.png": {
+          "sha256": "53064e72accf6b523c87672126a85b9dab22495187207c5df2c23e6787d27ead",
+          "size": [
+            640,
+            480
+          ]
+        },
+        "Inspect-Speed.png": {
+          "sha256": "90dd733c4bd641bf221948a2a2a95c10f2acf418a77e08347a939f75b48b04e3",
+          "size": [
+            640,
+            480
+          ]
+        },
+        "Inspect-Thickness.png": {
+          "sha256": "cbdeb7bb64549eaaeec695a62a648f550c4010f546d999f623464143cf49bf75",
+          "size": [
+            640,
+            480
+          ]
+        },
+        "Inspect-Water.png": {
+          "sha256": "1d79064ecdc760c0a2966d0ac1f3a933a2c4b034bf3b47d05dade9c9145d2cd3",
+          "size": [
+            640,
+            480
+          ]
+        },
+        "Stir-Water.png": {
+          "sha256": "6f6d92458e2f938c1098e467e041a9215b36c08334516f2583d6abe0f556cb1b",
+          "size": [
+            640,
+            480
+          ]
+        }
+      },
+      "environment": "Editor",
+      "exitCode": 0,
+      "frozenInputsIdentical": true,
+      "inputsAfterSHA256": "5d80c3fa45b344efb7a434efaafce21f6b61f2c10c57220329bf2672187303fa",
+      "inputsBeforeSHA256": "5d80c3fa45b344efb7a434efaafce21f6b61f2c10c57220329bf2672187303fa",
+      "logSHA256": "91ef86894e5744bfc2fb0b70d25e46966434a113133cc58f6371596f98a55856",
+      "probe": {
+        "api": "Metal",
+        "asynchronousReadbackSupported": true,
+        "count": 67,
+        "device": "Apple M5 Pro",
+        "first": 7,
+        "groupWidth": 64,
+        "last": 205,
+        "tailGuard": 67
+      },
+      "reportsSHA256": {
+        "complete.json": "0e9480ae85a9b2d3fa26ddbb48f74ac04f88945a9277e2f1a5a21b86a5047338",
+        "compute.json": "9d87bf09325adc1fd4e5facc94564cbfd11d10b7bd4e5b890627590e2c352d12",
+        "simulation.json": "3c916b080f26aa3b33ef11cba08e368e2a7c3594e9b6e1d386ba7abf7bb26d39",
+        "surface.txt": "15c7df2f9c0c5404c01977f9cede8bff881e253b6bd21f68ed97b0a48f81549c",
+        "unity.log": "91ef86894e5744bfc2fb0b70d25e46966434a113133cc58f6371596f98a55856"
+      },
+      "runId": "b15ba786768744e6b660886ee4fbdaf8",
+      "simulation": {
+        "checkedNeighborPairs": 175972,
+        "stabilityParticles": 4096,
+        "stabilityTicks": 360,
+        "sweptObstacleChecks": 6
+      },
+      "surface": [
+        {
+          "cameraEye": 5.000001,
+          "case": "empty",
+          "filtered": 0.0,
+          "front": 0.0,
+          "mutationRejected": false,
+          "normalZ": 0.0,
+          "opaqueEye": 5.000001,
+          "red": 0.7998047,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 0.0
+        },
+        {
+          "cameraEye": 2.00050759,
+          "case": "single rear plate",
+          "filtered": 2.00050735,
+          "front": 2.0,
+          "mutationRejected": false,
+          "normalZ": 0.9995117,
+          "opaqueEye": 5.000001,
+          "red": 0.0616760254,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 2.0
+        },
+        {
+          "cameraEye": 2.00050759,
+          "case": "overlapping",
+          "filtered": 2.00050735,
+          "front": 2.0,
+          "mutationRejected": false,
+          "normalZ": 0.9995117,
+          "opaqueEye": 8.000003,
+          "red": 0.0256347656,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 4.0
+        },
+        {
+          "cameraEye": 2.00050759,
+          "case": "separated layers",
+          "filtered": 2.00050735,
+          "front": 2.0,
+          "mutationRejected": false,
+          "normalZ": 0.9995117,
+          "opaqueEye": 8.000003,
+          "red": 0.0616760254,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 2.0
+        },
+        {
+          "cameraEye": 1.50000012,
+          "case": "front occluder",
+          "filtered": 0.0,
+          "front": 0.0,
+          "mutationRejected": false,
+          "normalZ": 0.0,
+          "opaqueEye": 1.50000012,
+          "red": 0.7998047,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 0.0
+        },
+        {
+          "cameraEye": 2.00050759,
+          "case": "cut chord",
+          "filtered": 2.00050735,
+          "front": 2.0,
+          "mutationRejected": false,
+          "normalZ": 0.9995117,
+          "opaqueEye": 3.00000024,
+          "red": 0.193725586,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 1.00000024
+        },
+        {
+          "cameraEye": 2.00050759,
+          "case": "mutated occlusion",
+          "filtered": 2.00050735,
+          "front": 2.0,
+          "mutationRejected": true,
+          "normalZ": 0.9995117,
+          "opaqueEye": 3.00000024,
+          "red": 0.0616760254,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 2.0
+        },
+        {
+          "cameraEye": 2.00000024,
+          "case": "same-state particles",
+          "filtered": 2.00050735,
+          "front": 2.0,
+          "mutationRejected": false,
+          "normalZ": 0.9995117,
+          "opaqueEye": 5.000001,
+          "red": 0.0618286133,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 2.0
+        },
+        {
+          "cameraEye": 2.06361914,
+          "case": "moved resized",
+          "filtered": 2.063619,
+          "front": 2.0632503,
+          "mutationRejected": false,
+          "normalZ": 0.938476563,
+          "opaqueEye": 5.000001,
+          "red": 0.06964111,
+          "size": [
+            257,
+            193
+          ],
+          "thickness": 1.87349939
+        }
+      ]
+    },
+    "import-1": {
+      "exitCode": 0,
+      "frozenInputsIdentical": true,
+      "inputsAfterSHA256": "5d80c3fa45b344efb7a434efaafce21f6b61f2c10c57220329bf2672187303fa",
+      "inputsBeforeSHA256": "5d80c3fa45b344efb7a434efaafce21f6b61f2c10c57220329bf2672187303fa",
+      "logSHA256": "dfff01f4e0bb84331d8a910b5ba926d19344f42a98ff2a451e97b3e2e73876fe",
+      "runId": "27120f99c5234ef38ea53cb252402c49"
+    },
+    "import-2": {
+      "exitCode": 0,
+      "frozenInputsIdentical": true,
+      "inputsAfterSHA256": "5d80c3fa45b344efb7a434efaafce21f6b61f2c10c57220329bf2672187303fa",
+      "inputsBeforeSHA256": "5d80c3fa45b344efb7a434efaafce21f6b61f2c10c57220329bf2672187303fa",
+      "logSHA256": "b001344836e209e4159ba82d835b9794a5764edcc439993f5c35168fa8486f78",
+      "runId": "0e28295b7c494fc78273ca7032e3d4e6"
+    },
+    "init-1": {
+      "exitCode": 0,
+      "frozenInputsIdentical": true,
+      "inputsAfterSHA256": "5d80c3fa45b344efb7a434efaafce21f6b61f2c10c57220329bf2672187303fa",
+      "inputsBeforeSHA256": "5d80c3fa45b344efb7a434efaafce21f6b61f2c10c57220329bf2672187303fa",
+      "logSHA256": "dfb657294aeaeb82b009ad5e31f934007ca2e1877a51ae3f25a9433129201fb2",
+      "runId": "f5f767c360944c0892cd1869eac7165c"
+    },
+    "init-2": {
+      "exitCode": 0,
+      "frozenInputsIdentical": true,
+      "inputsAfterSHA256": "5d80c3fa45b344efb7a434efaafce21f6b61f2c10c57220329bf2672187303fa",
+      "inputsBeforeSHA256": "5d80c3fa45b344efb7a434efaafce21f6b61f2c10c57220329bf2672187303fa",
+      "logSHA256": "096ea1ba26a930afa282761e74e3c9b51be06ef37fb62ffa8fd9dda9315e72ce",
+      "runId": "45acbeb00bd448b2ae6cbfcf3958c803"
+    },
+    "moved-validate": {
+      "captureReceiptSHA256": "0f73bf10d20fb9214e5816bdb0dfd0e5dac01a4a51db662ade490549f55d8523",
+      "captures": {
+        "DamBreak-Water.png": {
+          "sha256": "f36187de40856828417532ec785fbfc8cc803639a4e0f392d92226671f43d9df",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Inspect-Density.png": {
+          "sha256": "109ef1d6a1b28640c87b40bd05ccf6e349038fba0d2c6ad2b205cec64bcb35c0",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Inspect-Depth.png": {
+          "sha256": "55f7d4b1afecc9f20fe611ef36be72cadf78f3c54a0d59aee8d2da3693bc1243",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Inspect-Grid.png": {
+          "sha256": "ca1c836a38d8e334cf2ad5ee5de397c25a89bffc7156b76c5dc0df7ded6fb83d",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Inspect-Neighbors.png": {
+          "sha256": "11fbeccb874aa1863ae1d67f3518e5bd64c53b1af6876b03be202450411f925c",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Inspect-Normals.png": {
+          "sha256": "96c77fd12c7d99afc91bcaa422f694247c087daefc6c084f2490ead476b8dd84",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Inspect-Particles.png": {
+          "sha256": "d1b126788748266a5c489937dbc6b2f5195e3e0aa6baac175614bd9979c56d7c",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Inspect-Speed.png": {
+          "sha256": "b8593b75d41d8cc4dd5d5ed976ecbf675848847dba7c8c3cdf5d00043506741a",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Inspect-Thickness.png": {
+          "sha256": "ca64c31fe3d68607e83f96de2b9e3bfe1dc7be4d43ae8e9f5cdf9e10872a6a52",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Inspect-Water.png": {
+          "sha256": "8a171d2486a149f12c771a288095dcbdc19426f7f531b3b809d0d26ae2d31799",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Inspect-controls.png": {
+          "sha256": "f233d76b17bc28827945aab9bae3080b3e94d010f626e60cf4aa3737c05eb73a",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Resize-before.png": {
+          "sha256": "787295ccdc858108689b75ec6880606ecad77326bb66fc68b7626b91fba6087f",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Resize.png": {
+          "sha256": "75678b1882d9d5b026b75e3e1b10954b20fd84329eddf44ecaa3bedc8b3b29a5",
+          "size": [
+            961,
+            573
+          ]
+        },
+        "Stir-Water.png": {
+          "sha256": "3d4ce80f5397a158b6da0dcfbd63c73a791f33c0a781a10033db9101bc255a9d",
+          "size": [
+            1280,
+            720
+          ]
+        }
+      },
+      "environment": "Player",
+      "exitCode": 0,
+      "logSHA256": "a4d206e0346626181d285cfccc7fae7d07d6047cc39e5d312a6e0edd10ca8234",
+      "pausedWaterResize": {
+        "afterHeight": 573,
+        "afterWidth": 961,
+        "beforeHeight": 720,
+        "beforeWidth": 1280,
+        "tick": 1,
+        "view": "Water"
+      },
+      "probe": {
+        "api": "Metal",
+        "asynchronousReadbackSupported": true,
+        "count": 67,
+        "device": "Apple M5 Pro",
+        "first": 7,
+        "groupWidth": 64,
+        "last": 205,
+        "tailGuard": 67
+      },
+      "reportsSHA256": {
+        "complete.json": "f8685262d50e128ed75c47bb7cc5c582a85bf923b5ab0f7c3a0263f2923d7d24",
+        "compute.json": "9d87bf09325adc1fd4e5facc94564cbfd11d10b7bd4e5b890627590e2c352d12",
+        "resize-water.json": "379ea1e50960621e81b030c91517282451eff81356ecda2b302647873c5cdafd",
+        "simulation.json": "c9f4b521cd64225839e8a11c64e28b2f30bede55c3ab9bd86c3aaf7ea0ce4811",
+        "surface.txt": "15c7df2f9c0c5404c01977f9cede8bff881e253b6bd21f68ed97b0a48f81549c",
+        "unity.log": "a4d206e0346626181d285cfccc7fae7d07d6047cc39e5d312a6e0edd10ca8234"
+      },
+      "runId": "af427bf922a1448c83b18217c50fe4d9",
+      "simulation": {
+        "checkedNeighborPairs": 175972,
+        "stabilityParticles": 4096,
+        "stabilityTicks": 360,
+        "sweptObstacleChecks": 6
+      },
+      "surface": [
+        {
+          "cameraEye": 5.000001,
+          "case": "empty",
+          "filtered": 0.0,
+          "front": 0.0,
+          "mutationRejected": false,
+          "normalZ": 0.0,
+          "opaqueEye": 5.000001,
+          "red": 0.7998047,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 0.0
+        },
+        {
+          "cameraEye": 2.00050759,
+          "case": "single rear plate",
+          "filtered": 2.00050735,
+          "front": 2.0,
+          "mutationRejected": false,
+          "normalZ": 0.9995117,
+          "opaqueEye": 5.000001,
+          "red": 0.0616760254,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 2.0
+        },
+        {
+          "cameraEye": 2.00050759,
+          "case": "overlapping",
+          "filtered": 2.00050735,
+          "front": 2.0,
+          "mutationRejected": false,
+          "normalZ": 0.9995117,
+          "opaqueEye": 8.000003,
+          "red": 0.0256347656,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 4.0
+        },
+        {
+          "cameraEye": 2.00050759,
+          "case": "separated layers",
+          "filtered": 2.00050735,
+          "front": 2.0,
+          "mutationRejected": false,
+          "normalZ": 0.9995117,
+          "opaqueEye": 8.000003,
+          "red": 0.0616760254,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 2.0
+        },
+        {
+          "cameraEye": 1.50000012,
+          "case": "front occluder",
+          "filtered": 0.0,
+          "front": 0.0,
+          "mutationRejected": false,
+          "normalZ": 0.0,
+          "opaqueEye": 1.50000012,
+          "red": 0.7998047,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 0.0
+        },
+        {
+          "cameraEye": 2.00050759,
+          "case": "cut chord",
+          "filtered": 2.00050735,
+          "front": 2.0,
+          "mutationRejected": false,
+          "normalZ": 0.9995117,
+          "opaqueEye": 3.00000024,
+          "red": 0.193725586,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 1.00000024
+        },
+        {
+          "cameraEye": 2.00050759,
+          "case": "mutated occlusion",
+          "filtered": 2.00050735,
+          "front": 2.0,
+          "mutationRejected": true,
+          "normalZ": 0.9995117,
+          "opaqueEye": 3.00000024,
+          "red": 0.0616760254,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 2.0
+        },
+        {
+          "cameraEye": 2.00000024,
+          "case": "same-state particles",
+          "filtered": 2.00050735,
+          "front": 2.0,
+          "mutationRejected": false,
+          "normalZ": 0.9995117,
+          "opaqueEye": 5.000001,
+          "red": 0.0618286133,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 2.0
+        },
+        {
+          "cameraEye": 2.06361914,
+          "case": "moved resized",
+          "filtered": 2.063619,
+          "front": 2.0632503,
+          "mutationRejected": false,
+          "normalZ": 0.938476563,
+          "opaqueEye": 5.000001,
+          "red": 0.06964111,
+          "size": [
+            257,
+            193
+          ],
+          "thickness": 1.87349939
+        }
+      ]
+    },
+    "play-tests": {
+      "exitCode": 0,
+      "frozenInputsIdentical": true,
+      "inputsAfterSHA256": "5d80c3fa45b344efb7a434efaafce21f6b61f2c10c57220329bf2672187303fa",
+      "inputsBeforeSHA256": "5d80c3fa45b344efb7a434efaafce21f6b61f2c10c57220329bf2672187303fa",
+      "logSHA256": "6f66d2c867528b6a60d6b45722fcb7787e378bd28fc49db5a46714d0d4a99951",
+      "runId": "056efd8ca7a54ce1a168ae3df49c3fa7",
+      "tests": {
+        "cases": [
+          "FluidLab.Tests.ComputeTests.NumericFixturesAndLongRun",
+          "FluidLab.Tests.ComputeTests.SwitchingFloorSphereToBoxKeepsParticleClear",
+          "FluidLab.Tests.ComputeTests.TypedBufferRoundTrip"
+        ],
+        "passed": 3,
+        "total": 3,
+        "xmlSHA256": "c5e3f5d767d4986b77c14dd28913d8d8484c6a96096d4dde534869705cffbf76"
+      }
+    },
+    "validate": {
+      "captureReceiptSHA256": "f9337c0085c6e9c61f6c85a5096550a26dbb7a8bc13541ce99216a596363a0e9",
+      "captures": {
+        "DamBreak-Water.png": {
+          "sha256": "d88b52a0a13517490671276c01668ab012b76799dcc0132ec946089fa072802f",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Inspect-Density.png": {
+          "sha256": "109ef1d6a1b28640c87b40bd05ccf6e349038fba0d2c6ad2b205cec64bcb35c0",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Inspect-Depth.png": {
+          "sha256": "55f7d4b1afecc9f20fe611ef36be72cadf78f3c54a0d59aee8d2da3693bc1243",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Inspect-Grid.png": {
+          "sha256": "ca1c836a38d8e334cf2ad5ee5de397c25a89bffc7156b76c5dc0df7ded6fb83d",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Inspect-Neighbors.png": {
+          "sha256": "11fbeccb874aa1863ae1d67f3518e5bd64c53b1af6876b03be202450411f925c",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Inspect-Normals.png": {
+          "sha256": "96c77fd12c7d99afc91bcaa422f694247c087daefc6c084f2490ead476b8dd84",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Inspect-Particles.png": {
+          "sha256": "d1b126788748266a5c489937dbc6b2f5195e3e0aa6baac175614bd9979c56d7c",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Inspect-Speed.png": {
+          "sha256": "b8593b75d41d8cc4dd5d5ed976ecbf675848847dba7c8c3cdf5d00043506741a",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Inspect-Thickness.png": {
+          "sha256": "ca64c31fe3d68607e83f96de2b9e3bfe1dc7be4d43ae8e9f5cdf9e10872a6a52",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Inspect-Water.png": {
+          "sha256": "8a171d2486a149f12c771a288095dcbdc19426f7f531b3b809d0d26ae2d31799",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Inspect-controls.png": {
+          "sha256": "f233d76b17bc28827945aab9bae3080b3e94d010f626e60cf4aa3737c05eb73a",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Resize-before.png": {
+          "sha256": "831e741f31285fcd63c8eae92ecdc2e5d5e2ebc17cb51c3080f03c9b80c406c0",
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "Resize.png": {
+          "sha256": "f53ce4554b18f541a5c320c0b7003837177c03bc2cd3be5c0b51a51a27162737",
+          "size": [
+            961,
+            573
+          ]
+        },
+        "Stir-Water.png": {
+          "sha256": "f29d85aa74db6aaf40a60097696bcd63aaa6ec09fc40c81c210175cabd3b0f26",
+          "size": [
+            1280,
+            720
+          ]
+        }
+      },
+      "environment": "Player",
+      "exitCode": 0,
+      "logSHA256": "0fb25822c0e65d5bded42618f82bc9c887cc15584f665205f2427dd775632911",
+      "pausedWaterResize": {
+        "afterHeight": 573,
+        "afterWidth": 961,
+        "beforeHeight": 720,
+        "beforeWidth": 1280,
+        "tick": 1,
+        "view": "Water"
+      },
+      "probe": {
+        "api": "Metal",
+        "asynchronousReadbackSupported": true,
+        "count": 67,
+        "device": "Apple M5 Pro",
+        "first": 7,
+        "groupWidth": 64,
+        "last": 205,
+        "tailGuard": 67
+      },
+      "reportsSHA256": {
+        "complete.json": "e5d74fbc21629d0e25ed9dfe7e5de1e506f0a5d37c40541628d53345ffc3e1d0",
+        "compute.json": "9d87bf09325adc1fd4e5facc94564cbfd11d10b7bd4e5b890627590e2c352d12",
+        "resize-water.json": "379ea1e50960621e81b030c91517282451eff81356ecda2b302647873c5cdafd",
+        "simulation.json": "270635fc775a1c133c6f1e67378162a993e7290a38a61ead6c2a6d1ed7f5adb0",
+        "surface.txt": "15c7df2f9c0c5404c01977f9cede8bff881e253b6bd21f68ed97b0a48f81549c",
+        "unity.log": "0fb25822c0e65d5bded42618f82bc9c887cc15584f665205f2427dd775632911"
+      },
+      "runId": "9131e1c2b84548a09a997ed575a29ed6",
+      "simulation": {
+        "checkedNeighborPairs": 175972,
+        "stabilityParticles": 4096,
+        "stabilityTicks": 360,
+        "sweptObstacleChecks": 6
+      },
+      "surface": [
+        {
+          "cameraEye": 5.000001,
+          "case": "empty",
+          "filtered": 0.0,
+          "front": 0.0,
+          "mutationRejected": false,
+          "normalZ": 0.0,
+          "opaqueEye": 5.000001,
+          "red": 0.7998047,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 0.0
+        },
+        {
+          "cameraEye": 2.00050759,
+          "case": "single rear plate",
+          "filtered": 2.00050735,
+          "front": 2.0,
+          "mutationRejected": false,
+          "normalZ": 0.9995117,
+          "opaqueEye": 5.000001,
+          "red": 0.0616760254,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 2.0
+        },
+        {
+          "cameraEye": 2.00050759,
+          "case": "overlapping",
+          "filtered": 2.00050735,
+          "front": 2.0,
+          "mutationRejected": false,
+          "normalZ": 0.9995117,
+          "opaqueEye": 8.000003,
+          "red": 0.0256347656,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 4.0
+        },
+        {
+          "cameraEye": 2.00050759,
+          "case": "separated layers",
+          "filtered": 2.00050735,
+          "front": 2.0,
+          "mutationRejected": false,
+          "normalZ": 0.9995117,
+          "opaqueEye": 8.000003,
+          "red": 0.0616760254,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 2.0
+        },
+        {
+          "cameraEye": 1.50000012,
+          "case": "front occluder",
+          "filtered": 0.0,
+          "front": 0.0,
+          "mutationRejected": false,
+          "normalZ": 0.0,
+          "opaqueEye": 1.50000012,
+          "red": 0.7998047,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 0.0
+        },
+        {
+          "cameraEye": 2.00050759,
+          "case": "cut chord",
+          "filtered": 2.00050735,
+          "front": 2.0,
+          "mutationRejected": false,
+          "normalZ": 0.9995117,
+          "opaqueEye": 3.00000024,
+          "red": 0.193725586,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 1.00000024
+        },
+        {
+          "cameraEye": 2.00050759,
+          "case": "mutated occlusion",
+          "filtered": 2.00050735,
+          "front": 2.0,
+          "mutationRejected": true,
+          "normalZ": 0.9995117,
+          "opaqueEye": 3.00000024,
+          "red": 0.0616760254,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 2.0
+        },
+        {
+          "cameraEye": 2.00000024,
+          "case": "same-state particles",
+          "filtered": 2.00050735,
+          "front": 2.0,
+          "mutationRejected": false,
+          "normalZ": 0.9995117,
+          "opaqueEye": 5.000001,
+          "red": 0.0618286133,
+          "size": [
+            193,
+            145
+          ],
+          "thickness": 2.0
+        },
+        {
+          "cameraEye": 2.06361914,
+          "case": "moved resized",
+          "filtered": 2.063619,
+          "front": 2.0632503,
+          "mutationRejected": false,
+          "normalZ": 0.938476563,
+          "opaqueEye": 5.000001,
+          "red": 0.06964111,
+          "size": [
+            257,
+            193
+          ],
+          "thickness": 1.87349939
+        }
+      ]
+    }
+  },
+  "package": {
+    "archive": "FluidLab-StandaloneOSX-3425e4862dfc-7fc31288779d.zip",
+    "bytes": 28206566,
+    "manifestEntries": 192,
+    "matchingEmbeddedAndOuterStamps": true,
+    "payloadSha256": "d199e995b47971287af523a747c36b4091e23fe57467f022f0dafdc7610eddf8",
+    "sha256": "7fc31288779d5cbb2635e1adecbd597cba0922aee6915fb89d1ea4ee047592d2",
+    "verifiedExternalLaunchDirectory": "\u79fb\u52a8 \u9a8c\u8bc1/FluidLab-StandaloneOSX-3425e4862dfc/Player",
+    "zipAcceptanceGuideMatchesCommit": true
+  },
+  "source": {
+    "configuration": "Release",
+    "editor": "6000.3.29f1",
+    "inputDigest": "fa2e56608021e9065027152c7596a9581bfff18f488b4ba536d9da3e69d8f35d",
+    "sha": "3425e4862dfc853460626c43b504844c6d916026",
+    "target": "StandaloneOSX",
+    "urp": "17.3.0"
+  },
+  "workingInputDigest": "53a85baaa2b2d7c066b73d61d5ed5d1754078a2f87676176ba412d8f12a95429"
+}

@@ -1,0 +1,428 @@
+{
+  "scope": "Source-stage compilation with platform macros. D3D11 branch produces offline SM6 DXIL. Metal branch produces Vulkan SPIR-V, validated and translated to MSL 2.3. ShaderLab import, render-state integration, actual D3D11 bytecode and Metal execution are separate.",
+  "editor": "6000.3.29f1",
+  "urp": "17.3.0",
+  "dxc_sha256": "17b30d439d6dd039ca548d589c803dbcfa65ab2f481e6989c95747fb5e759cbf",
+  "dxc_headers_source": "https://github.com/microsoft/DirectXShaderCompiler/tree/v1.8.2505.1/include/dxc",
+  "dxc_headers_sha256": {
+    "dxcapi.h": "1855295d3e9ed604a8f2b9dbd415a9d8f39f9e78b386f2f46fd00615da2cdfee",
+    "WinAdapter.h": "645600f7d2c5496a2ea187d218568f202f8661dc5150b1da665302196940267f"
+  },
+  "unsigned_dxil": true,
+  "spirv_val": "SPIRV-Tools v2026.4 unknown hash, 2026-09-10T13:28:18+00:00",
+  "passes": [
+    {
+      "shader": "Bench.shader",
+      "pass": 0,
+      "stage": "vertex",
+      "entry": "vert",
+      "api_branch": "D3D11",
+      "shader_target": 25,
+      "bytecode_bytes": 8564,
+      "sha256": "67615df9af91ecd79f7c271674451a1965eec0774fde453fbdfa95a938b98b6f"
+    },
+    {
+      "shader": "Bench.shader",
+      "pass": 0,
+      "stage": "vertex",
+      "entry": "vert",
+      "api_branch": "METAL",
+      "shader_target": 25,
+      "bytecode_bytes": 8176,
+      "sha256": "18b10ad0f0435d3ada4237b91b39a7393ae0e062e36bc427297455bf83dd81f6"
+    },
+    {
+      "shader": "Bench.shader",
+      "pass": 0,
+      "stage": "fragment",
+      "entry": "frag",
+      "api_branch": "D3D11",
+      "shader_target": 25,
+      "bytecode_bytes": 4484,
+      "sha256": "e2ea031e8282c3fa76f80062bff77b7374ede27a38c9e90b3e9595b1982b5b78"
+    },
+    {
+      "shader": "Bench.shader",
+      "pass": 0,
+      "stage": "fragment",
+      "entry": "frag",
+      "api_branch": "METAL",
+      "shader_target": 25,
+      "bytecode_bytes": 2048,
+      "sha256": "893f7f104a793437ab6e5cfcd4726b5a8a3e69c8ba77178725303d60e8988cbf"
+    },
+    {
+      "shader": "Bench.shader",
+      "pass": 1,
+      "stage": "vertex",
+      "entry": "vert",
+      "api_branch": "D3D11",
+      "shader_target": 25,
+      "bytecode_bytes": 8564,
+      "sha256": "67615df9af91ecd79f7c271674451a1965eec0774fde453fbdfa95a938b98b6f"
+    },
+    {
+      "shader": "Bench.shader",
+      "pass": 1,
+      "stage": "vertex",
+      "entry": "vert",
+      "api_branch": "METAL",
+      "shader_target": 25,
+      "bytecode_bytes": 8176,
+      "sha256": "18b10ad0f0435d3ada4237b91b39a7393ae0e062e36bc427297455bf83dd81f6"
+    },
+    {
+      "shader": "Bench.shader",
+      "pass": 1,
+      "stage": "fragment",
+      "entry": "fragDepth",
+      "api_branch": "D3D11",
+      "shader_target": 25,
+      "bytecode_bytes": 2944,
+      "sha256": "60097753775543c405f20e7683b253f353d4d9c33df309cdc120f2fbad65530e"
+    },
+    {
+      "shader": "Bench.shader",
+      "pass": 1,
+      "stage": "fragment",
+      "entry": "fragDepth",
+      "api_branch": "METAL",
+      "shader_target": 25,
+      "bytecode_bytes": 328,
+      "sha256": "209223600b93fbf52ab5e217b139ef74063e16a509dc47b3b86ae27ac8a1f74f"
+    },
+    {
+      "shader": "ProbePlate.shader",
+      "pass": 0,
+      "stage": "vertex",
+      "entry": "Vert",
+      "api_branch": "D3D11",
+      "shader_target": 25,
+      "bytecode_bytes": 7708,
+      "sha256": "26bec78634f195089f181a7362f3f1373079936c72288d7d8bf14bb8af1c57a8"
+    },
+    {
+      "shader": "ProbePlate.shader",
+      "pass": 0,
+      "stage": "vertex",
+      "entry": "Vert",
+      "api_branch": "METAL",
+      "shader_target": 25,
+      "bytecode_bytes": 7412,
+      "sha256": "9b2768f74795f81b34dd789b72a2ba71ce42bfa551e505f46da80020ad168074"
+    },
+    {
+      "shader": "ProbePlate.shader",
+      "pass": 0,
+      "stage": "fragment",
+      "entry": "Frag",
+      "api_branch": "D3D11",
+      "shader_target": 25,
+      "bytecode_bytes": 2524,
+      "sha256": "953a0abe07d8594b4702edb1ebf63dbab2f9720ee7269cfd2788f565f0a0d0e8"
+    },
+    {
+      "shader": "ProbePlate.shader",
+      "pass": 0,
+      "stage": "fragment",
+      "entry": "Frag",
+      "api_branch": "METAL",
+      "shader_target": 25,
+      "bytecode_bytes": 336,
+      "sha256": "bfd504e8d3b69e4be1919953950c74d922f4a16e2c9a4a8595ba87a727aa68a5"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 0,
+      "stage": "vertex",
+      "entry": "Triangle",
+      "api_branch": "D3D11",
+      "shader_target": 45,
+      "bytecode_bytes": 2880,
+      "sha256": "3348304b424940f9893c0ddfb0568cae14234818ba1e0876e420e043a671e736"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 0,
+      "stage": "vertex",
+      "entry": "Triangle",
+      "api_branch": "METAL",
+      "shader_target": 45,
+      "bytecode_bytes": 648,
+      "sha256": "fb24b9c749b4224d57450b9dc6bae322c3288295e9a54a3d970ba169267d5095"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 0,
+      "stage": "fragment",
+      "entry": "CopyScene",
+      "api_branch": "D3D11",
+      "shader_target": 45,
+      "bytecode_bytes": 6988,
+      "sha256": "f1b7feff429a174a418f7950da180948ed3b83da1872fa86be076868b7ef3a60"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 0,
+      "stage": "fragment",
+      "entry": "CopyScene",
+      "api_branch": "METAL",
+      "shader_target": 45,
+      "bytecode_bytes": 5992,
+      "sha256": "3ff7b4587b14adb1da3099206c5545e57856c2dd7bf8759f50df528b8aefa4c0"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 1,
+      "stage": "vertex",
+      "entry": "Quad",
+      "api_branch": "D3D11",
+      "shader_target": 45,
+      "bytecode_bytes": 8060,
+      "sha256": "a08d3d7e9bc98761856a378c06077352d773a5fe9ed25c40bb65ae28de5a3c88"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 1,
+      "stage": "vertex",
+      "entry": "Quad",
+      "api_branch": "METAL",
+      "shader_target": 45,
+      "bytecode_bytes": 7188,
+      "sha256": "8a212bb5f5e6e4c6d23593cdc1514a9f4f83c04dc2f25be5e33ede7bc11229ed"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 1,
+      "stage": "fragment",
+      "entry": "Nearest",
+      "api_branch": "D3D11",
+      "shader_target": 45,
+      "bytecode_bytes": 10152,
+      "sha256": "e2c321336ea853caef1bd8652bd3f74d9a4560d2ab57bc684a66ee1803d8ab72"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 1,
+      "stage": "fragment",
+      "entry": "Nearest",
+      "api_branch": "METAL",
+      "shader_target": 45,
+      "bytecode_bytes": 11308,
+      "sha256": "639bc2b8baa1d5e7da2f8822bba8ae8404a1c99abbc1faafa6dd9234bb499885"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 2,
+      "stage": "vertex",
+      "entry": "Quad",
+      "api_branch": "D3D11",
+      "shader_target": 45,
+      "bytecode_bytes": 8060,
+      "sha256": "a08d3d7e9bc98761856a378c06077352d773a5fe9ed25c40bb65ae28de5a3c88"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 2,
+      "stage": "vertex",
+      "entry": "Quad",
+      "api_branch": "METAL",
+      "shader_target": 45,
+      "bytecode_bytes": 7188,
+      "sha256": "8a212bb5f5e6e4c6d23593cdc1514a9f4f83c04dc2f25be5e33ede7bc11229ed"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 2,
+      "stage": "fragment",
+      "entry": "Chord",
+      "api_branch": "D3D11",
+      "shader_target": 45,
+      "bytecode_bytes": 7772,
+      "sha256": "23d5a4ded10a25aeab1cc05c9775448a0d65698bd5e3b16fee5f24ab0e437a7b"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 2,
+      "stage": "fragment",
+      "entry": "Chord",
+      "api_branch": "METAL",
+      "shader_target": 45,
+      "bytecode_bytes": 7200,
+      "sha256": "689eab9b9ac64b41de89067fbb3bb858cd4579d6ac1cceb0f4f4fbfca8d5abdb"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 3,
+      "stage": "vertex",
+      "entry": "Triangle",
+      "api_branch": "D3D11",
+      "shader_target": 45,
+      "bytecode_bytes": 2880,
+      "sha256": "3348304b424940f9893c0ddfb0568cae14234818ba1e0876e420e043a671e736"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 3,
+      "stage": "vertex",
+      "entry": "Triangle",
+      "api_branch": "METAL",
+      "shader_target": 45,
+      "bytecode_bytes": 648,
+      "sha256": "fb24b9c749b4224d57450b9dc6bae322c3288295e9a54a3d970ba169267d5095"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 3,
+      "stage": "fragment",
+      "entry": "Smooth",
+      "api_branch": "D3D11",
+      "shader_target": 45,
+      "bytecode_bytes": 8244,
+      "sha256": "4008f79e983aadd98d46d203863bad423085f290973a5c75a82c34639b98b781"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 3,
+      "stage": "fragment",
+      "entry": "Smooth",
+      "api_branch": "METAL",
+      "shader_target": 45,
+      "bytecode_bytes": 7744,
+      "sha256": "a0555f5bf1e81b08ad35ccf8ecd862ab5290257b06dfd5ff9e9d643915b2185d"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 4,
+      "stage": "vertex",
+      "entry": "Triangle",
+      "api_branch": "D3D11",
+      "shader_target": 45,
+      "bytecode_bytes": 2880,
+      "sha256": "3348304b424940f9893c0ddfb0568cae14234818ba1e0876e420e043a671e736"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 4,
+      "stage": "vertex",
+      "entry": "Triangle",
+      "api_branch": "METAL",
+      "shader_target": 45,
+      "bytecode_bytes": 648,
+      "sha256": "fb24b9c749b4224d57450b9dc6bae322c3288295e9a54a3d970ba169267d5095"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 4,
+      "stage": "fragment",
+      "entry": "NormalAt",
+      "api_branch": "D3D11",
+      "shader_target": 45,
+      "bytecode_bytes": 9280,
+      "sha256": "cd05f7bd1eb2573814684a45ae7c343f19d1142329d9ee5449042647989c2ba2"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 4,
+      "stage": "fragment",
+      "entry": "NormalAt",
+      "api_branch": "METAL",
+      "shader_target": 45,
+      "bytecode_bytes": 13904,
+      "sha256": "d0874949786f3ade66722717ce8e5fea27e93438d5dcef882774777c77b380e1"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 5,
+      "stage": "vertex",
+      "entry": "Triangle",
+      "api_branch": "D3D11",
+      "shader_target": 45,
+      "bytecode_bytes": 2880,
+      "sha256": "3348304b424940f9893c0ddfb0568cae14234818ba1e0876e420e043a671e736"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 5,
+      "stage": "vertex",
+      "entry": "Triangle",
+      "api_branch": "METAL",
+      "shader_target": 45,
+      "bytecode_bytes": 648,
+      "sha256": "fb24b9c749b4224d57450b9dc6bae322c3288295e9a54a3d970ba169267d5095"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 5,
+      "stage": "fragment",
+      "entry": "Composite",
+      "api_branch": "D3D11",
+      "shader_target": 45,
+      "bytecode_bytes": 10440,
+      "sha256": "f24b93fa76f582cc73d17eb8cc96ff614a6096b26aa8b9f0f0bb3c62457ce596"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 5,
+      "stage": "fragment",
+      "entry": "Composite",
+      "api_branch": "METAL",
+      "shader_target": 45,
+      "bytecode_bytes": 12052,
+      "sha256": "32ab5d6ace23c5167d0daef2bf819dacd6f5b4db1052341c51dee17f27ee773c"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 6,
+      "stage": "vertex",
+      "entry": "Triangle",
+      "api_branch": "D3D11",
+      "shader_target": 45,
+      "bytecode_bytes": 2880,
+      "sha256": "3348304b424940f9893c0ddfb0568cae14234818ba1e0876e420e043a671e736"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 6,
+      "stage": "vertex",
+      "entry": "Triangle",
+      "api_branch": "METAL",
+      "shader_target": 45,
+      "bytecode_bytes": 648,
+      "sha256": "fb24b9c749b4224d57450b9dc6bae322c3288295e9a54a3d970ba169267d5095"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 6,
+      "stage": "fragment",
+      "entry": "Measure",
+      "api_branch": "D3D11",
+      "shader_target": 45,
+      "bytecode_bytes": 7856,
+      "sha256": "30adb4c02dc9c2001fd106890c8bb26a766e70e1a5fe6d17396457a2eda73806"
+    },
+    {
+      "shader": "Surface.shader",
+      "pass": 6,
+      "stage": "fragment",
+      "entry": "Measure",
+      "api_branch": "METAL",
+      "shader_target": 45,
+      "bytecode_bytes": 7024,
+      "sha256": "2bd2deb4695521cc452d705bf4befe764777687955d319744551b15a5a879c84"
+    }
+  ],
+  "source_commit": "e5a8abc2018f1ac8540332c2e59ec85eb82809ce",
+  "source_sha256": {
+    "Assets/Resources/FluidLab/Bench.shader": "341685851496ccb3059d1c1b12c31661a7188fcc2785b48be7d858080be9b7a1",
+    "Assets/Resources/FluidLab/Rendering/ProbePlate.shader": "61044ca4cdb93037608ba56139a8d5e3f2913b738557df78281f6323595d5e82",
+    "Assets/Resources/FluidLab/Rendering/Surface.hlsl": "24074a58ea45b87bcddc8a6a67f8456c23caacfb6ffbd5062ef738a95e661d03",
+    "Assets/Resources/FluidLab/Rendering/Surface.shader": "64f2c5ac9e02067637c378cac632519e49ded2cdc922793644ceb3a16d5de4c5",
+    "Packages/manifest.json": "3199a5475c5e281eb13a6c6902f434b4e28bdf55c6ab45c173a387ea12a03897",
+    "ProjectSettings/ProjectVersion.txt": "f598dad8210f2ca73faac42741fee7aa259e75d979ba2e8515195c24a320e61a",
+    "tools/native_metal/provenance.py": "d875136bca4ac73fd0371e8af1db26dc87dd6242e3997ae6c261dc9a8f37d7ba",
+    "tools/shader_check/dxc_stage.cpp": "7ff15ff6778eb7ea4d8d9714be066bd337112ee6f963c73090ca9934e9565fd0",
+    "tools/shader_check/raster.py": "091c1fa9d0a19c38b6c7defa9f3dd0f77bf72d1a70c1540f08f61a26c791fd63"
+  },
+  "generated_utc": "2026-12-03T06:36:29.000117+00:00"
+}

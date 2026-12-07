@@ -1,0 +1,18 @@
+{
+  "scope": "Synthetic binary readback replay through the reviewed dam.py assess and failure rules. No GPU execution.",
+  "source_commit": "c9dfe5dc9b5ef2432a7d9be5b0449bc9080cbeab",
+  "source_sha256": {
+    "tools/native_metal/dam.py": "975621a798ff621ecb60e8bc4c39d04dd8c94f445774593ebdade41d5c977be2"
+  },
+  "closed_tick": 30,
+  "particle_x": -0.18198899924755096,
+  "particle_radius": 0.027,
+  "upstream_plane": -0.182,
+  "upstream_tolerance_m": 1e-05,
+  "actual_particles_beyond_far_plane": 0,
+  "expected_closed_gate_violations": 1,
+  "actual_validation_exit": 0,
+  "actual_assertion_failures": [],
+  "expected_validation_exit": 1,
+  "fixture": "One particle at x = upstream plane + 11 micrometres on tick 30; same ID in downstream free space on tick 120."
+}

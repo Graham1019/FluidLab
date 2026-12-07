@@ -1,0 +1,21 @@
+test_dirty_input_rejected_before_frozen_job (test_player_identity.FrozenLauncherTests) ... ok
+test_import_and_failed_build_retain_input_drift_and_real_exit (test_player_identity.FrozenLauncherTests) ... ok
+test_import_uses_plain_editor_and_preserves_frozen_inputs (test_player_identity.FrozenLauncherTests) ... ok
+test_benchmark_reducer_rejects_replaced_raw_data_or_payload (test_player_identity.PlayerIdentityTests) ... ok
+test_digest_target_and_configuration (test_player_identity.PlayerIdentityTests) ... ok
+test_existing_evidence_is_never_reused (test_player_identity.PlayerIdentityTests) ... ok
+test_explicit_sha_is_enforced (test_player_identity.PlayerIdentityTests) ... ok
+test_missing_metadata_and_embedded_receipt_conflict (test_player_identity.PlayerIdentityTests) ... ok
+test_modified_payload (test_player_identity.PlayerIdentityTests) ... ok
+test_old_candidate_rejected_before_launch (test_player_identity.PlayerIdentityTests) ... ok
+test_relocated_child_uses_external_working_directory (test_player_identity.PlayerIdentityTests) ... Process exit 0; evidence directory /private/var/folders/vr/3rjb_bt535z942y3g5q5kj2r0000gn/T/Frozen FluidLab ug41edow/import
+Launching /Library/Developer/CommandLineTools/usr/bin/python3
+ok
+test_round_from_other_build_and_same_build_previous_run (test_player_identity.PlayerIdentityTests) ... ok
+test_screenshot_fingerprints_bound_to_completion (test_player_identity.PlayerIdentityTests) ... ok
+test_stale_completion_or_log (test_player_identity.PlayerIdentityTests) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 1.245s
+
+OK

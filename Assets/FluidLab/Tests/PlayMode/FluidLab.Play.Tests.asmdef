@@ -1,0 +1,1 @@
+{"name":"FluidLab.Play.Tests","references":["FluidLab.Runtime","Unity.RenderPipelines.Core.Runtime","Unity.RenderPipelines.Universal.Runtime"],"optionalUnityReferences":["TestAssemblies"]}

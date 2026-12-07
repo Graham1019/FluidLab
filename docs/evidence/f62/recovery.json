@@ -1,0 +1,281 @@
+[
+  {
+    "directory": "Artifacts/f62/partial-init",
+    "reason": "Intentional Gamma conflict in a disposable copy. Ordinary initialization preserved PlayerSettings bytes, including disabled frame timing.",
+    "source": {
+      "editor": "6000.3.29f1",
+      "inputDigest": "36d686d2397316cd92ae0845ade811a2b2ea937912065e4945ec911aea296936",
+      "sha": "e63f7587ed5aed520b7de7a0eb7e062c26eb7172"
+    },
+    "runId": "05f44021c380499f84723bbdaa522f57",
+    "job": "init",
+    "unityExit": 1,
+    "before": {
+      "inputDigest": "36d686d2397316cd92ae0845ade811a2b2ea937912065e4945ec911aea296936",
+      "sha": "e63f7587ed5aed520b7de7a0eb7e062c26eb7172",
+      "status": [
+        " D Assets/FluidLab/Settings/PC_RPAsset.asset",
+        " M ProjectSettings/ProjectSettings.asset"
+      ],
+      "workingInputDigest": "a517d9fe319a473425abad5bf48f5b984774139fc79d93eded3f05320e370814"
+    },
+    "after": {
+      "inputDigest": "36d686d2397316cd92ae0845ade811a2b2ea937912065e4945ec911aea296936",
+      "sha": "e63f7587ed5aed520b7de7a0eb7e062c26eb7172",
+      "status": [
+        " M Assets/FluidLab/Settings/PC_RPAsset.asset",
+        " M Assets/FluidLab/Settings/PC_RPAsset.asset.meta",
+        " M ProjectSettings/ProjectSettings.asset"
+      ],
+      "workingInputDigest": "ec9daf33efe21fa0ec9550ac227e0b90f435e22fdc7269a7ffe257f657c92f9a"
+    },
+    "sha256": {
+      "inputs-after.json": "0e89c696b95fdf596bfc58848b32558ea3efacb911ed11305faf83feece80cbf",
+      "inputs-before.json": "a509306f0c2423620db59efa166d842b8e97f999a89f95328193bbffadcb9eb6",
+      "process-result.json": "b05b48367b4730656ca8fa4170165f09cc35955036dbc95a683ca48b64d5e55d",
+      "run-request.json": "631758ec34a75cab322da249804ab1d806d89f14947007fb2a9627975c972573",
+      "unity.log": "722b05d6f2f87e30e80f694f1064303b16561842f8d63de8008e2adce6a16d80"
+    }
+  },
+  {
+    "directory": "Artifacts/f62/e0ce8c9/edit-tests",
+    "reason": "Four tests passed. The frozen gate retained the URP pipeline v12 to v13 migration.",
+    "source": {
+      "editor": "6000.3.29f1",
+      "inputDigest": "90a91bcd14e301c8f0cfe1470937b8395a8796454f094ce9fc4064563df1e616",
+      "sha": "e0ce8c996a97dee953fb7c81e6c86923e993b5e8"
+    },
+    "runId": "d80586eee5a4489cb0ecaaf380900e3e",
+    "job": "edit-tests",
+    "unityExit": 0,
+    "before": {
+      "inputDigest": "90a91bcd14e301c8f0cfe1470937b8395a8796454f094ce9fc4064563df1e616",
+      "mismatchedPaths": [],
+      "sha": "e0ce8c996a97dee953fb7c81e6c86923e993b5e8",
+      "status": [],
+      "workingInputDigest": "ac847167fbc341db7835938f4ec695ce7e8dd202dbf122f0f8012fd8b0504234"
+    },
+    "after": {
+      "inputDigest": "90a91bcd14e301c8f0cfe1470937b8395a8796454f094ce9fc4064563df1e616",
+      "mismatchedPaths": [
+        "Assets/FluidLab/Settings/PC_RPAsset.asset"
+      ],
+      "sha": "e0ce8c996a97dee953fb7c81e6c86923e993b5e8",
+      "status": [
+        " M Assets/FluidLab/Settings/PC_RPAsset.asset"
+      ],
+      "workingInputDigest": "223cd18fa0b04466e19b41444c3f38327381c4b53b70bf64bd1da387e162ea8e"
+    },
+    "sha256": {
+      "inputs-after.json": "256f56ce6f2b2c41ca6491900b1d5fd7adcb34ad99c8c03bccce98a1322e42b2",
+      "inputs-before.json": "7df6b02c9789f2fa2e8d8460bf2487eb4506852edb3df01031a47f215300cf33",
+      "process-result.json": "2c9001a2ea0f25071fb85fa8b63d2ef28928d05cada324e2b0ee873305b32cf8",
+      "retained-pipeline.patch": "a3ce776275bbf067324d0b741719a0f65e2d54b3c3d7c79471d5608ceb6cd9a9",
+      "run-request.json": "efaa806dc1164b15a2530054f5e36afcc6e3eb8966f1588ed749cf35b701e508",
+      "tests.xml": "39e9d5bd31ccbe56fb1c43c59fcd4570d2d3988c94436b7d741b93fd112a1105",
+      "unity.log": "1ac12ca33f9554ea4d80d4f480a68f2ffce13c7bd21513df70d8c794dcc3ffca"
+    },
+    "xmlCounts": {
+      "total": "4",
+      "passed": "4",
+      "failed": "0",
+      "skipped": "0"
+    }
+  },
+  {
+    "directory": "Artifacts/f62/79bbb26/play-tests",
+    "reason": "Three tests passed. The frozen gate retained PlayerSettings v24 to v28 and the default scene template rules.",
+    "source": {
+      "editor": "6000.3.29f1",
+      "inputDigest": "17f7a05d3d30afd1c3507fd2c932330f5b9ecb4695d70c1bfd4e57f5111b29b0",
+      "sha": "79bbb26ae3fd59a950b142d9e588dbf5814632b5"
+    },
+    "runId": "90446b083cc24bf48dbb5b994e46eed8",
+    "job": "play-tests",
+    "unityExit": 0,
+    "before": {
+      "inputDigest": "17f7a05d3d30afd1c3507fd2c932330f5b9ecb4695d70c1bfd4e57f5111b29b0",
+      "mismatchedPaths": [],
+      "sha": "79bbb26ae3fd59a950b142d9e588dbf5814632b5",
+      "status": [],
+      "workingInputDigest": "223cd18fa0b04466e19b41444c3f38327381c4b53b70bf64bd1da387e162ea8e"
+    },
+    "after": {
+      "inputDigest": "17f7a05d3d30afd1c3507fd2c932330f5b9ecb4695d70c1bfd4e57f5111b29b0",
+      "mismatchedPaths": [
+        "ProjectSettings/ProjectSettings.asset",
+        "ProjectSettings/SceneTemplateSettings.json"
+      ],
+      "sha": "79bbb26ae3fd59a950b142d9e588dbf5814632b5",
+      "status": [
+        " M ProjectSettings/ProjectSettings.asset",
+        "?? ProjectSettings/SceneTemplateSettings.json"
+      ],
+      "workingInputDigest": "3f8a7bdc9f829f5fe5ab126a11bb8b5f3a638ced3b56cd4f14ac582726fbc970"
+    },
+    "sha256": {
+      "inputs-after.json": "8b134ff93658203c04260ae274b9406fe3d4f3f331536bdc74cf45bc025c6014",
+      "inputs-before.json": "030cbb1f7aa1cd159c0961ff3a693758c1c0607204968379c11efdafe26adcb8",
+      "process-result.json": "0b8651601a65d8d33e257c13f25e85a147b76f9fc4cf853ffc28b8c2d02d12e0",
+      "retained-player-settings.patch": "ac84886070fb8f30a2b8422e163464f1725b6f36b37db8aabd53d718afcd9736",
+      "retained-scene-template-settings.json": "bb9098b3bfcde78d93e264b96f7b77b5430e64e8c57a7aad7f5a5d9c3945e16a",
+      "run-request.json": "3cfb4f97a9e82e56475f6277eca41810c1f47d40524ff80c82a8f0800ebd3e60",
+      "tests.xml": "9b9c7f1d277d3e6144205e98efaa9e1fa4cf2631a05e6aa29cca241343890982",
+      "unity.log": "3fd9027bc6f38a4e141cc977ef679c28a390ad2a5ff972a161b55cc9fe5392c5"
+    },
+    "xmlCounts": {
+      "total": "3",
+      "passed": "3",
+      "failed": "0",
+      "skipped": "0"
+    }
+  },
+  {
+    "directory": "Artifacts/f62/13fc7996fa42/editor-images",
+    "reason": "Editor Search initialized too late on a fresh checkout. The capture guard failed before screenshots.",
+    "source": {
+      "editor": "6000.3.29f1",
+      "inputDigest": "3cd4081470b919c8b1b828bfba5b9f641bbec0f8686b01f475a0000daf7a928d",
+      "sha": "13fc7996fa425835b0ff58a90d89605cfa909296"
+    },
+    "runId": "80ab784152714dc99e323342c6ddd7d8",
+    "job": "editor-images",
+    "unityExit": 1,
+    "before": {
+      "inputDigest": "3cd4081470b919c8b1b828bfba5b9f641bbec0f8686b01f475a0000daf7a928d",
+      "mismatchedPaths": [],
+      "sha": "13fc7996fa425835b0ff58a90d89605cfa909296",
+      "status": [],
+      "workingInputDigest": "3f8a7bdc9f829f5fe5ab126a11bb8b5f3a638ced3b56cd4f14ac582726fbc970"
+    },
+    "after": {
+      "inputDigest": "3cd4081470b919c8b1b828bfba5b9f641bbec0f8686b01f475a0000daf7a928d",
+      "mismatchedPaths": [],
+      "sha": "13fc7996fa425835b0ff58a90d89605cfa909296",
+      "status": [],
+      "workingInputDigest": "3f8a7bdc9f829f5fe5ab126a11bb8b5f3a638ced3b56cd4f14ac582726fbc970"
+    },
+    "sha256": {
+      "failure.txt": "2a02390a172856808d4bb8b0a36112af454267cefc9a78568429276e0026784d",
+      "inputs-after.json": "d18bcd60e9de66b1a84393db3dd775a42e9b4914f25e89b40b7d7f9ce6249034",
+      "inputs-before.json": "d18bcd60e9de66b1a84393db3dd775a42e9b4914f25e89b40b7d7f9ce6249034",
+      "process-result.json": "ec1c978c213b18dc423505718c875b403e69a4d83ab4d00226a73ea1de48b1c9",
+      "run-request.json": "f6dea8f81502cbf2bae16367e2a29d759f93dbca8b8e54b2fee87fd684f88d95",
+      "unity.log": "819b72f53f55c540f82f4956f90b7834dd41f22482937d8277760bffed134e1c"
+    }
+  },
+  {
+    "directory": "Artifacts/f62/13fc7996fa42/editor-images-retry",
+    "reason": "Same Editor Search exception on an unchanged candidate.",
+    "source": {
+      "editor": "6000.3.29f1",
+      "inputDigest": "3cd4081470b919c8b1b828bfba5b9f641bbec0f8686b01f475a0000daf7a928d",
+      "sha": "13fc7996fa425835b0ff58a90d89605cfa909296"
+    },
+    "runId": "837f0a0276ac49b0a989bd262d77ad2f",
+    "job": "editor-images",
+    "unityExit": 1,
+    "before": {
+      "inputDigest": "3cd4081470b919c8b1b828bfba5b9f641bbec0f8686b01f475a0000daf7a928d",
+      "mismatchedPaths": [],
+      "sha": "13fc7996fa425835b0ff58a90d89605cfa909296",
+      "status": [],
+      "workingInputDigest": "3f8a7bdc9f829f5fe5ab126a11bb8b5f3a638ced3b56cd4f14ac582726fbc970"
+    },
+    "after": {
+      "inputDigest": "3cd4081470b919c8b1b828bfba5b9f641bbec0f8686b01f475a0000daf7a928d",
+      "mismatchedPaths": [],
+      "sha": "13fc7996fa425835b0ff58a90d89605cfa909296",
+      "status": [],
+      "workingInputDigest": "3f8a7bdc9f829f5fe5ab126a11bb8b5f3a638ced3b56cd4f14ac582726fbc970"
+    },
+    "sha256": {
+      "failure.txt": "2a02390a172856808d4bb8b0a36112af454267cefc9a78568429276e0026784d",
+      "inputs-after.json": "d18bcd60e9de66b1a84393db3dd775a42e9b4914f25e89b40b7d7f9ce6249034",
+      "inputs-before.json": "d18bcd60e9de66b1a84393db3dd775a42e9b4914f25e89b40b7d7f9ce6249034",
+      "process-result.json": "fa973db6b1e616292153667db0970391c832bc08c5b217338b5c9d41a02a4564",
+      "run-request.json": "797a6162cae6f4d9ac63f2f0d16beaf24583fe8201de5fd669d977b014d01a92",
+      "unity.log": "04cfa0d5f6b95c56f4689e22238339c21699e1c2f181fd82c63dc60451c4d399"
+    }
+  },
+  {
+    "directory": "Artifacts/f62/11534a92577b/build",
+    "reason": "Successful strict build wrote five project inputs. No inventory was stamped and this build was not packaged.",
+    "source": {
+      "editor": "6000.3.29f1",
+      "inputDigest": "939235948f076ab9e3116b2c3a5492ce31b386e7ad2e04a7f538e0f0b3fb527a",
+      "sha": "11534a92577b098ce428c413f5120590f113eb10"
+    },
+    "runId": "d850e8fc82e044658bf78792dc59ff15",
+    "job": "build",
+    "unityExit": 0,
+    "before": {
+      "inputDigest": "939235948f076ab9e3116b2c3a5492ce31b386e7ad2e04a7f538e0f0b3fb527a",
+      "mismatchedPaths": [],
+      "sha": "11534a92577b098ce428c413f5120590f113eb10",
+      "status": [],
+      "workingInputDigest": "f9a55dc562ef7a0f5b2f687aa9873464567f72b428503817a42542987d9ee025"
+    },
+    "after": {
+      "inputDigest": "939235948f076ab9e3116b2c3a5492ce31b386e7ad2e04a7f538e0f0b3fb527a",
+      "mismatchedPaths": [
+        "Assets/FluidLab/Settings/DefaultVolumeProfile.asset",
+        "Assets/FluidLab/Settings/PC_RPAsset.asset",
+        "Assets/FluidLab/Settings/UniversalRenderPipelineGlobalSettings.asset",
+        "ProjectSettings/ProjectSettings.asset",
+        "ProjectSettings/UnityConnectSettings.asset"
+      ],
+      "sha": "11534a92577b098ce428c413f5120590f113eb10",
+      "status": [
+        " M Assets/FluidLab/Settings/DefaultVolumeProfile.asset",
+        " M Assets/FluidLab/Settings/PC_RPAsset.asset",
+        " M Assets/FluidLab/Settings/UniversalRenderPipelineGlobalSettings.asset",
+        " M ProjectSettings/ProjectSettings.asset",
+        " M ProjectSettings/UnityConnectSettings.asset"
+      ],
+      "workingInputDigest": "53a85baaa2b2d7c066b73d61d5ed5d1754078a2f87676176ba412d8f12a95429"
+    },
+    "sha256": {
+      "build-info.json": "14478ab392b9a9cde094a9725b5735b1f9a02c46b186529962d66dc6826ce022",
+      "inputs-after.json": "59406d7662a65bcfd642d034099ade804f532eae7b7ebc67117a54ecf7ad23a1",
+      "inputs-before.json": "96f67f579ae0461ac517b9dd00e602d3a48ee70b0e9218161daa6f233edf7909",
+      "process-result.json": "7c7926ca73f9bc0f9e6fa4ae385363d0295febd3222af8b535855788f506bbeb",
+      "retained-settings.patch": "601212f5ad78c128bee8c7310c23bba56dcd449042d1f667c17f2d52f2a8c74e",
+      "run-request.json": "f0d7d54f9666fc3eeef96d13f37dcff797f03af4623e20a0181348d240d2bf53",
+      "unity.log": "d35a8e2645051521d6e621330a7e622db8b6fc6b4a6cddfebcfcc47e2125b84b"
+    }
+  },
+  {
+    "directory": "Artifacts/f62/2f66fb3c3b7b/validate",
+    "reason": "Default Retina window rounded the requested 961x573 to 962x574. Paused-Water capture correctly failed.",
+    "source": {
+      "configuration": "Release",
+      "editor": "6000.3.29f1",
+      "inputDigest": "fa2e56608021e9065027152c7596a9581bfff18f488b4ba536d9da3e69d8f35d",
+      "sha": "2f66fb3c3b7b06f37db2f60069c23fd25bc61d8b",
+      "target": "StandaloneOSX",
+      "urp": "17.3.0"
+    },
+    "runId": "3ff6fd424df747fd8c85714c8196a200",
+    "job": "validate",
+    "unityExit": 1,
+    "sha256": {
+      "unity.log": "368c7cbc3fd481552a62bc3a419735edef85503669c9715d8f59482964e1971d",
+      "failure.txt": "36823fe827e62aabd39b4cc6ab3519c6a5b93e3aa27809b13a2167be379d749b",
+      "Resize-before.png": "594703d1ec59b6f36d92617a019a453db21275ac2dc3c1e91cf4403ec9470baa",
+      "Resize.png": "2452373666f231b887ba25e4efeeebe3c50ce56b23f29303f45c825c2bc28bc8",
+      "process-result.json": "9c0bfa0cbdcde2312ef4af85b20f9104b5d444d5766588ba4c0f516afcbefa95",
+      "run-request.json": "c577541a57b2d6cb7ed2875701a35f710f5b316a3386d960596a82766c792514"
+    },
+    "sizes": {
+      "Resize-before.png": [
+        1280,
+        720
+      ],
+      "Resize.png": [
+        962,
+        574
+      ]
+    }
+  }
+]

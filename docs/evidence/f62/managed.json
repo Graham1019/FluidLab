@@ -1,0 +1,78 @@
+{
+  "scope": "Offline Roslyn type check, editor reference modules and bundled URP template assemblies",
+  "editor": "6000.3.29f1",
+  "urp": "17.3.0",
+  "template": "com.unity.template.3d-cross-platform-17.0.14",
+  "compiler": "4.3.1-3.22526.13 (41a5af9d)",
+  "scopes": {
+    "macos-player-api": [
+      {
+        "assembly": "FluidLab.Runtime",
+        "files": 12,
+        "compiler_exit": 0,
+        "diagnostics": []
+      }
+    ],
+    "windows-player-api": [
+      {
+        "assembly": "FluidLab.Runtime",
+        "files": 12,
+        "compiler_exit": 0,
+        "diagnostics": []
+      }
+    ],
+    "macos-editor-api": [
+      {
+        "assembly": "FluidLab.Runtime",
+        "files": 12,
+        "compiler_exit": 0,
+        "diagnostics": []
+      },
+      {
+        "assembly": "FluidLab.Editor",
+        "files": 1,
+        "compiler_exit": 0,
+        "diagnostics": []
+      },
+      {
+        "assembly": "FluidLab.Editor.Tests",
+        "files": 1,
+        "compiler_exit": 0,
+        "diagnostics": []
+      },
+      {
+        "assembly": "FluidLab.Play.Tests",
+        "files": 1,
+        "compiler_exit": 0,
+        "diagnostics": []
+      }
+    ]
+  },
+  "source_commit": "11534a92577b098ce428c413f5120590f113eb10",
+  "source_sha256": {
+    "Assets/FluidLab/Editor/FluidLab.Editor.asmdef": "885180e671b9f5af44182c56a569c70c1f13d0817d78f2b7a180b4c52f66a898",
+    "Assets/FluidLab/Editor/LabProject.cs": "2f6b909dcf3356af8b7de453005785a1e14bc64e5ad5219efd5e07e3186dfb7c",
+    "Assets/FluidLab/FluidLab.Runtime.asmdef": "6226591ca708ace09950c49c72ed853c94dfc515d548eeeac700e1e9a7b2ceea",
+    "Assets/FluidLab/Lab/FluidBenchmark.cs": "8795548605cd03caa1e3d9ec978f8d996fa42d6f548b21917bac9667ee424e14",
+    "Assets/FluidLab/Lab/LabController.cs": "109ea9d865f3e9d73e13a8f21db8ad8d54c1db645e1a27af7866bc06ea09d99c",
+    "Assets/FluidLab/Lab/LabPresetCard.cs": "453977e0062a2bc3bc2f32fb4b0a64545f53b5135c108b188c51e9ff5d451c01",
+    "Assets/FluidLab/Lab/LabVerification.cs": "abf180542f1204c160b1b82446d7f30daff8b9f99ebc4cc6747bbcfb4f0d1108",
+    "Assets/FluidLab/Rendering/FluidSurfaceFeature.cs": "4f32884b4b5b07e27d9c46b166279023a4373e3a93f9b99009d72879843770c3",
+    "Assets/FluidLab/Rendering/FluidSurfaceValidation.cs": "e2ee62d733d3fa0069a6bb06f9948b24c0d15289731bdadad8a6e5242d177c27",
+    "Assets/FluidLab/Simulation/ComputeProbe.cs": "d1a9798fdb3c524b92cc3f7dce2b2b23bf27850c3c527e9d0f28ef8841684257",
+    "Assets/FluidLab/Simulation/FluidParameters.cs": "6c461ce53ef2393a43ee3918e83bbf21c3ac8bd9a17dce76a25e6af7d5feed37",
+    "Assets/FluidLab/Simulation/GpuGrid.cs": "7fc7e654562f4a5bdaedb35b6b5dc0a8d021101fab8beafa59cfd55d81460b29",
+    "Assets/FluidLab/Simulation/ParticleSystemGpu.cs": "dcaf7d236cf34c6582c33e781c81c480d592226d3f19e7b8bee9eb118b85ba54",
+    "Assets/FluidLab/Simulation/SimulationDriver.cs": "bffc126928d743b4e05b40248fd6f5e4a2dcb718b5395fb532cde22d36a16572",
+    "Assets/FluidLab/Simulation/SimulationValidation.cs": "92b421e2904c632f27fe571b0b11aaa570395fe15bc9772d84c5976a9723afed",
+    "Assets/FluidLab/Tests/Editor/FluidLab.Editor.Tests.asmdef": "a2d929ec57c846a0516f54de9625015d990acc666d39e47d91b11ec742084968",
+    "Assets/FluidLab/Tests/Editor/ProjectTests.cs": "f42e7e38dfc22a0ce53f517d132e68010c97ef7300f228fda6ab119ef7e7bc26",
+    "Assets/FluidLab/Tests/PlayMode/ComputeTests.cs": "c1616572be52a52e63921b385e58d6d8e9e25ec3245872556a869b7531e0b1b9",
+    "Assets/FluidLab/Tests/PlayMode/FluidLab.Play.Tests.asmdef": "0066c1f38d206c2d7fc82bd2a29ad7f486e885daa383e725266785fb4d361633",
+    "Packages/manifest.json": "3199a5475c5e281eb13a6c6902f434b4e28bdf55c6ab45c173a387ea12a03897",
+    "ProjectSettings/ProjectVersion.txt": "f598dad8210f2ca73faac42741fee7aa259e75d979ba2e8515195c24a320e61a",
+    "tools/check_managed.py": "8c4deb8b6340555622b60972e8acc8cb50aacb3d490d8d01bc5eea63f4fa5739",
+    "tools/native_metal/provenance.py": "d875136bca4ac73fd0371e8af1db26dc87dd6242e3997ae6c261dc9a8f37d7ba"
+  },
+  "generated_utc": "2026-12-03T08:39:54.585509+00:00"
+}

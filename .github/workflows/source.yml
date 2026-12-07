@@ -1,0 +1,37 @@
+name: Source and independent CPU reference
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  source:
+    name: Source contracts (${{ matrix.os }})
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - run: python tools/check_source.py
+      - run: python tools/check_scene.py
+      - name: Evidence, Player identity and gate regressions
+        run: |
+          python -m unittest discover -s tools -p "test_*.py" -v
+          python -m unittest tools.tests.test_dam_gate -v
+      - name: D3D11 Compute Shader Model 5
+        if: runner.os == 'Windows'
+        run: python tools/shader_check/d3d11.py --report d3d11-compute.json
+      - name: Independent double reference and directed negative controls
+        run: python -m reference.check --report reference-results.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cpu-reference-${{ matrix.os }}
+          path: reference-results.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: runner.os == 'Windows'
+        with:
+          name: d3d11-compute
+          path: d3d11-compute.json
+          if-no-files-found: error

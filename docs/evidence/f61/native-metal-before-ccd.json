@@ -1,0 +1,477 @@
+{
+  "scope": "Native Metal Predict and ApplyCorrection readback against independent CPU double sweeps.",
+  "os": "macOS-26.7.3-arm64-arm-64bit",
+  "device": {
+    "api": "Metal",
+    "dispatches": 28,
+    "device": "Apple M5 Pro",
+    "unified_memory": true,
+    "command_buffer": "completed",
+    "registry_id": 4294968609,
+    "process_exit": 0,
+    "host_sha256": "6d9891c394cabcb7100bd4786ac0f3e325ea30c10fe16682319959e0b17bbc2a",
+    "msl_sha256": {
+      "Predict": "885f5fae977f5713af9b3be6a3a19e48c504b3a037afdf647526e363c18f7cfb",
+      "CommitVelocity": "c433fb5ced5408bd227d9dd3b474d0609d100525188971c2dd6575e9fe7d80e4",
+      "ApplyCorrection": "efe0800f5f9bfb1d7b337519a3821e487806962e97a7ffab825d4ab93bcc0de2"
+    }
+  },
+  "tolerance_m": 2e-05,
+  "tolerance_m_s": 2e-05,
+  "cases": {
+    "sphere-high-speed": {
+      "kernel": "Predict",
+      "expected": [
+        -0.21875,
+        0.75,
+        0.0
+      ],
+      "observed": [
+        0.5000000596046448,
+        0.75,
+        0.0
+      ],
+      "error": 0.7187500596046448,
+      "unit": "m"
+    },
+    "sphere-reverse": {
+      "kernel": "Predict",
+      "expected": [
+        0.21875,
+        0.75,
+        0.0
+      ],
+      "observed": [
+        -0.5000000596046448,
+        0.75,
+        0.0
+      ],
+      "error": 0.7187500596046448,
+      "unit": "m"
+    },
+    "sphere-graze-hit": {
+      "kernel": "Predict",
+      "expected": [
+        0.4853962640117847,
+        1.0530188513323693,
+        0.0
+      ],
+      "observed": [
+        0.5000000596046448,
+        0.965749979019165,
+        0.0
+      ],
+      "error": 0.08848235372398489,
+      "unit": "m"
+    },
+    "sphere-tangent": {
+      "kernel": "Predict",
+      "expected": [
+        0.5,
+        0.96875,
+        0.0
+      ],
+      "observed": [
+        0.5000000596046448,
+        0.96875,
+        0.0
+      ],
+      "error": 5.960464477539063e-08,
+      "unit": "m"
+    },
+    "sphere-graze-miss": {
+      "kernel": "Predict",
+      "expected": [
+        0.5,
+        0.97175,
+        0.0
+      ],
+      "observed": [
+        0.5000000596046448,
+        0.971750020980835,
+        0.0
+      ],
+      "error": 6.31894699641229e-08,
+      "unit": "m"
+    },
+    "sphere-initial-overlap": {
+      "kernel": "Predict",
+      "expected": [
+        0.21875,
+        0.75,
+        0.0
+      ],
+      "observed": [
+        0.21875,
+        0.75,
+        0.0
+      ],
+      "error": 0.0,
+      "unit": "m"
+    },
+    "sphere-initial-overlap-velocity": {
+      "kernel": "CommitVelocity",
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "observed": [
+        26.249998092651367,
+        0.0,
+        0.0
+      ],
+      "error": 26.249998092651367,
+      "unit": "m/s"
+    },
+    "sphere-near-rest": {
+      "kernel": "Predict",
+      "expected": [
+        -0.2999999999,
+        0.75,
+        0.0
+      ],
+      "observed": [
+        -0.30000001192092896,
+        0.75,
+        0.0
+      ],
+      "error": 1.2020928974454392e-08,
+      "unit": "m"
+    },
+    "sphere-moving-hit": {
+      "kernel": "Predict",
+      "expected": [
+        0.71875,
+        0.75,
+        0.0
+      ],
+      "observed": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "error": 0.71875,
+      "unit": "m"
+    },
+    "sphere-comoving-clear": {
+      "kernel": "Predict",
+      "expected": [
+        0.7,
+        0.75,
+        0.0
+      ],
+      "observed": [
+        0.7000000476837158,
+        0.75,
+        0.0
+      ],
+      "error": 4.768371586472142e-08,
+      "unit": "m"
+    },
+    "sphere-correction-freezes-obstacle": {
+      "kernel": "ApplyCorrection",
+      "expected": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "observed": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "error": 0.0,
+      "unit": "m"
+    },
+    "sphere-resting-inward": {
+      "kernel": "ApplyCorrection",
+      "expected": [
+        -0.21875,
+        0.75,
+        0.0
+      ],
+      "observed": [
+        -0.21875,
+        0.75,
+        0.0
+      ],
+      "error": 0.0,
+      "unit": "m"
+    },
+    "sphere-resting-outward": {
+      "kernel": "ApplyCorrection",
+      "expected": [
+        -0.23,
+        0.75,
+        0.0
+      ],
+      "observed": [
+        -0.23000000417232513,
+        0.75,
+        0.0
+      ],
+      "error": 4.1723251242853365e-09,
+      "unit": "m"
+    },
+    "box-high-speed": {
+      "kernel": "Predict",
+      "expected": [
+        -0.21875,
+        0.75,
+        0.0
+      ],
+      "observed": [
+        0.5000000596046448,
+        0.75,
+        0.0
+      ],
+      "error": 0.7187500596046448,
+      "unit": "m"
+    },
+    "box-reverse": {
+      "kernel": "Predict",
+      "expected": [
+        0.21875,
+        0.75,
+        0.0
+      ],
+      "observed": [
+        -0.5000000596046448,
+        0.75,
+        0.0
+      ],
+      "error": 0.7187500596046448,
+      "unit": "m"
+    },
+    "box-graze-hit": {
+      "kernel": "Predict",
+      "expected": [
+        -0.21875,
+        0.9345,
+        0.0
+      ],
+      "observed": [
+        0.5000000596046448,
+        0.934499979019165,
+        0.0
+      ],
+      "error": 0.7187500596046451,
+      "unit": "m"
+    },
+    "box-tangent": {
+      "kernel": "Predict",
+      "expected": [
+        0.5,
+        0.9375,
+        0.0
+      ],
+      "observed": [
+        0.5000000596046448,
+        0.9375,
+        0.0
+      ],
+      "error": 5.960464477539063e-08,
+      "unit": "m"
+    },
+    "box-graze-miss": {
+      "kernel": "Predict",
+      "expected": [
+        0.5,
+        0.9405,
+        0.0
+      ],
+      "observed": [
+        0.5000000596046448,
+        0.940500020980835,
+        0.0
+      ],
+      "error": 6.31894699641229e-08,
+      "unit": "m"
+    },
+    "box-initial-overlap": {
+      "kernel": "Predict",
+      "expected": [
+        0.0,
+        0.75,
+        0.15625
+      ],
+      "observed": [
+        0.0,
+        0.75,
+        0.15625
+      ],
+      "error": 0.0,
+      "unit": "m"
+    },
+    "box-initial-overlap-velocity": {
+      "kernel": "CommitVelocity",
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "observed": [
+        0.0,
+        0.0,
+        18.749998092651367
+      ],
+      "error": 18.749998092651367,
+      "unit": "m/s"
+    },
+    "box-near-rest": {
+      "kernel": "Predict",
+      "expected": [
+        -0.2999999999,
+        0.75,
+        0.0
+      ],
+      "observed": [
+        -0.30000001192092896,
+        0.75,
+        0.0
+      ],
+      "error": 1.2020928974454392e-08,
+      "unit": "m"
+    },
+    "box-moving-hit": {
+      "kernel": "Predict",
+      "expected": [
+        0.71875,
+        0.75,
+        0.0
+      ],
+      "observed": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "error": 0.71875,
+      "unit": "m"
+    },
+    "box-comoving-clear": {
+      "kernel": "Predict",
+      "expected": [
+        0.7,
+        0.75,
+        0.0
+      ],
+      "observed": [
+        0.7000000476837158,
+        0.75,
+        0.0
+      ],
+      "error": 4.768371586472142e-08,
+      "unit": "m"
+    },
+    "box-correction-freezes-obstacle": {
+      "kernel": "ApplyCorrection",
+      "expected": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "observed": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "error": 0.0,
+      "unit": "m"
+    },
+    "box-resting-inward": {
+      "kernel": "ApplyCorrection",
+      "expected": [
+        -0.21875,
+        0.75,
+        0.0
+      ],
+      "observed": [
+        -0.21875,
+        0.75,
+        0.0
+      ],
+      "error": 0.0,
+      "unit": "m"
+    },
+    "box-resting-outward": {
+      "kernel": "ApplyCorrection",
+      "expected": [
+        -0.23,
+        0.75,
+        0.0
+      ],
+      "observed": [
+        -0.23000000417232513,
+        0.75,
+        0.0
+      ],
+      "error": 4.1723251242853365e-09,
+      "unit": "m"
+    },
+    "sphere-correction-chord": {
+      "kernel": "ApplyCorrection",
+      "expected": [
+        0.027659111890355352,
+        0.9719249542728052,
+        0.0
+      ],
+      "observed": [
+        0.02800000086426735,
+        0.9679499864578247,
+        0.0
+      ],
+      "error": 0.003989558173866601,
+      "unit": "m"
+    },
+    "box-correction-corner": {
+      "kernel": "ApplyCorrection",
+      "expected": [
+        -0.21875,
+        0.9475,
+        0.0
+      ],
+      "observed": [
+        -0.20000000298023224,
+        0.9474999904632568,
+        0.0
+      ],
+      "error": 0.018749997019770183,
+      "unit": "m"
+    }
+  },
+  "events": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "assertion_failures": [
+    "sphere-high-speed",
+    "sphere-reverse",
+    "sphere-graze-hit",
+    "sphere-initial-overlap-velocity",
+    "sphere-moving-hit",
+    "box-high-speed",
+    "box-reverse",
+    "box-graze-hit",
+    "box-initial-overlap-velocity",
+    "box-moving-hit",
+    "sphere-correction-chord",
+    "box-correction-corner"
+  ],
+  "validation_exit": 1,
+  "source_commit": "c9dfe5dc9b5ef2432a7d9be5b0449bc9080cbeab",
+  "source_sha256": {
+    "Assets/Resources/FluidLab/Simulation/Motion.compute": "e960c0b5ec06ce2baf06f01deac64933001c7aa2dcc8cd5a9f9294da4f15dc06"
+  },
+  "harness_commit": "e5a8abc2018f1ac8540332c2e59ec85eb82809ce",
+  "harness_sha256": {
+    "reference/fluid.py": "b611b4cb5ab75306e752799a89a02683007b7621534ae47d8c331f7234a0aba2",
+    "tools/native_metal/ccd.py": "0e836e9172662274cbbe94e3a085ffdb0fce6cd55a054d76c0031bec696a5832",
+    "tools/native_metal/check.py": "0f6e51e88d0519bdfa2b61ae5b901afdd34b8ae8f7f6abccd16ecd806dc64736",
+    "tools/native_metal/dispatch.m": "ad076943ab2f9ae24e92af226ac8e4c8369ee218ac6190a94c53e48577a86916",
+    "tools/native_metal/provenance.py": "d875136bca4ac73fd0371e8af1db26dc87dd6242e3997ae6c261dc9a8f37d7ba"
+  },
+  "generated_utc": "2026-12-03T06:36:37.601365+00:00"
+}

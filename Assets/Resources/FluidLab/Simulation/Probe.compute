@@ -1,0 +1,12 @@
+#pragma kernel TransformIds
+
+RWStructuredBuffer<uint4> _Probe;
+int _Count;
+
+[numthreads(64,1,1)]
+void TransformIds(uint id : SV_DispatchThreadID)
+{
+    if (id >= (uint)_Count) return;
+    uint4 original = _Probe[id];
+    _Probe[id] = uint4(original.x * 3u + 7u, id, original.z ^ 255u, original.w);
+}
